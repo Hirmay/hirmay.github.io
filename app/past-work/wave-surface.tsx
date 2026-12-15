@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pause, Play } from 'lucide-react';
-import { qocData } from './data';
+import { ex2Surface, qocData } from './data';
 import { psi, solveExample1 } from './solver';
 
 type Surface = {
@@ -36,28 +36,36 @@ function example1Surface(): Surface {
   };
 }
 
-function example3Surface(): Surface {
-  const { x: xs, t: ts, raw } = qocData.ex3psi;
+function gridSurface(
+  xs: readonly number[],
+  ts: readonly number[],
+  raw: readonly (readonly number[])[],
+  traj: { x: readonly number[]; u: readonly number[] },
+  label: string,
+  caption: React.ReactNode,
+): Surface {
   const max = Math.max(...raw.flat());
   const z = raw.map((row) => row.map((v) => v / max));
-  const traj = qocData.ex3.sin16;
   const path = ts.map((t, i) => {
     const x = traj.x[i];
     const j = Math.min(xs.length - 2, Math.max(0, Math.floor(((x + 2) / 4) * (xs.length - 1))));
     const f = (x - xs[j]) / (xs[j + 1] - xs[j]);
     return { t, x, z: z[i][j] * (1 - f) + z[i][j + 1] * f, u: traj.u[i] };
   });
-  return {
-    xs: [...xs],
-    ts: [...ts],
-    z,
-    path,
-    label: 'Example 3',
-    caption: <>|Ψ(x, t)| for ẋ = −2x + u/2 with N = 32 sinusoidal basis functions and h<sub>w</sub> = 0.1</>,
-  };
+  return { xs: [...xs], ts: [...ts], z, path, label, caption };
 }
 
-const views = { ex1: example1Surface, ex3: example3Surface } as const;
+function example2Surface(): Surface {
+  const { x, t, raw, path } = ex2Surface;
+  return gridSurface(x, t, raw, path, 'Example 2', <>|Ψ(x, t)| for ẋ = 2x + u/2 with N = 16 sinusoidal basis functions and h<sub>w</sub> = 2</>);
+}
+
+function example3Surface(): Surface {
+  const { x, t, raw } = qocData.ex3psi;
+  return gridSurface(x, t, raw, qocData.ex3.sin16, 'Example 3', <>|Ψ(x, t)| for ẋ = −2x + u/2 with N = 32 sinusoidal basis functions and h<sub>w</sub> = 0.1</>);
+}
+
+const views = { ex1: example1Surface, ex2: example2Surface, ex3: example3Surface } as const;
 type ViewKey = keyof typeof views;
 
 function shade(z: number, alpha: number) {
@@ -69,7 +77,7 @@ function shade(z: number, alpha: number) {
 
 export function WaveSurface() {
   const [view, setView] = useState<ViewKey>('ex1');
-  const surfaces = useMemo(() => ({ ex1: views.ex1(), ex3: views.ex3() }), []);
+  const surfaces = useMemo(() => ({ ex1: views.ex1(), ex2: views.ex2(), ex3: views.ex3() }), []);
   const surface = surfaces[view];
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [playing, setPlaying] = useState(true);
@@ -236,7 +244,7 @@ export function WaveSurface() {
     <figure className="qoc-surface">
       <div className="qoc-surface-toolbar">
         <div className="qoc-tabs" role="tablist" aria-label="Choose example">
-          {(['ex1', 'ex3'] as ViewKey[]).map((key) => (
+          {(['ex1', 'ex2', 'ex3'] as ViewKey[]).map((key) => (
             <button key={key} role="tab" type="button" aria-selected={view === key} onClick={() => setView(key)}>
               {surfaces[key].label}
             </button>
