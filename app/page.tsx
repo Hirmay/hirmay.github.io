@@ -123,6 +123,7 @@ export default function Home() {
         <nav aria-label="Primary navigation">
           <a href="#research">Research</a>
           <a href="#work">Selected work</a>
+          <a href="/past-work">Past work</a>
           <a href="#background">Background</a>
         </nav>
         <a className="header-cv" href="/cv.pdf" target="_blank" rel="noreferrer" aria-label="View academic CV (PDF)">
@@ -258,9 +259,14 @@ export default function Home() {
               broken-PT-symmetric systems. The work was published in <em>Quantum
               Information Processing</em>.
             </p>
-            <a href="https://link.springer.com/article/10.1007/s11128-025-04710-z" target="_blank" rel="noreferrer">
-              View publication <ArrowUpRight size={17} />
-            </a>
+            <div className="work-links">
+              <a href="/past-work">
+                Read the story <ArrowUpRight size={17} />
+              </a>
+              <a href="https://link.springer.com/article/10.1007/s11128-025-04710-z" target="_blank" rel="noreferrer">
+                View publication <ArrowUpRight size={17} />
+              </a>
+            </div>
           </article>
 
           <article className="work-item">
