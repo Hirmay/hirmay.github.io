@@ -132,7 +132,7 @@ export default function Home() {
 
       <section className="hero" id="top">
         <div className="hero-copy">
-          <p className="eyebrow">M.Sc. student · Technical University of Munich</p>
+          <p className="eyebrow">M.Sc. graduate · Technical University of Munich</p>
           <h1>
             Hirmay
             <br />
@@ -316,10 +316,10 @@ export default function Home() {
             <article>
               <GraduationCap size={21} />
               <div>
-                <span>2024 — present</span>
+                <span>2024 — 2026</span>
                 <h3>M.Sc. Computational Science and Engineering</h3>
-                <p>Technical University of Munich · Grade 1.5 (approx. US GPA 3.5/4.0)</p>
-                <small>TUM Merit Scholarship · Deutschlandstipendium</small>
+                <p>Technical University of Munich · Final grade 1.4, thesis 1.0 (German scale, 1.0 best)</p>
+                <small>TUM merit-based tuition waiver · Deutschlandstipendium</small>
               </div>
             </article>
             <article>
