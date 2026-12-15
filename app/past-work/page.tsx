@@ -414,12 +414,12 @@ function AnsatzSketch() {
   const y = (q: number) => 40 + q * 44;
   return (
     <figure className="qoc-ansatz">
-      <svg viewBox="0 0 690 230" role="img" aria-labelledby="ansatz-title">
+      <svg viewBox="0 0 660 230" role="img" aria-labelledby="ansatz-title">
         <title id="ansatz-title">A four-qubit ansatz similar to EfficientSU2: rotation layers and a chain of CNOT gates</title>
         {wires.map((q) => (
           <g key={q}>
             <text x={14} y={y(q) + 5}>|0⟩</text>
-            <line className="qoc-wire" x1={44} x2={676} y1={y(q)} y2={y(q)} />
+            <line className="qoc-wire" x1={44} x2={648} y1={y(q)} y2={y(q)} />
           </g>
         ))}
         {[70, 330].map((x0, layer) =>
@@ -442,9 +442,9 @@ function AnsatzSketch() {
           </g>
         ))}
         <g className="qoc-measure">
-          <rect x={510} y={20} width={158} height={160} rx={2} />
-          <text x={589} y={95} textAnchor="middle">⟨Â(E)⟩</text>
-          <text x={589} y={115} textAnchor="middle" className="small">→ min over θ, E</text>
+          <rect x={540} y={20} width={96} height={160} rx={2} />
+          <text x={588} y={95} textAnchor="middle">⟨Â(E)⟩</text>
+          <text x={588} y={115} textAnchor="middle" className="small">→ min over θ, E</text>
         </g>
       </svg>
       <figcaption>
