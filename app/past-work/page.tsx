@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
-import { ArrowLeft, ArrowUpRight, FileText, GraduationCap, Mail } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, FileText, Mail } from 'lucide-react';
 import { DiracSteps } from './dirac-steps';
 import { WaveSurface } from './wave-surface';
 import { ConvergenceExplorer } from './convergence-explorer';
 import { BasisComparison, NonlinearComparison } from './basis-comparison';
+import { SiteFooter } from '../site-footer';
 
 export const metadata: Metadata = {
   title: 'A quantum approach for optimal control | Hirmay Sandesara',
@@ -395,16 +396,7 @@ export default function PastWork() {
         </div>
       </section>
 
-      <footer>
-        <p>© 2026 Hirmay Sandesara · Work with Alok Shukla (Ahmedabad University) and Prakash Vedula (University of Oklahoma)</p>
-        <div className="social-links">
-          <a href="https://github.com/hirmay" target="_blank" rel="noreferrer" aria-label="GitHub">GitHub</a>
-          <a href="https://scholar.google.com/citations?user=NhJzdIsAAAAJ&hl=en" target="_blank" rel="noreferrer" aria-label="Google Scholar">
-            <GraduationCap size={20} />
-          </a>
-          <a href={email} aria-label="Email"><Mail size={19} /></a>
-        </div>
-      </footer>
+      <SiteFooter />
     </main>
   );
 }
