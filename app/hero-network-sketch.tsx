@@ -86,7 +86,7 @@ export function HeroNetworkSketch() {
         })}
         {tensors.map(({x, y}, index) => (
           <g className="sketch-tensor" key={x} transform={`rotate(${shape.angles[index]} ${x} ${y})`}>
-            <rect className="sketch-node" x={x - 11} y={y - 11} width="22" height="22" rx="2" style={{fill:Math.abs(shape.angles[index]) > 1 ? '#dce4ff' : 'var(--paper-bright)'}} />
+            <rect className="sketch-node" x={x - 11} y={y - 11} width="22" height="22" rx="2" style={{fill:Math.abs(shape.angles[index]) > 1 ? '#3c4b76' : 'var(--night)'}} />
             <text className="sketch-index" x={x} y={y + 4}>{['A₀', 'A₁', 'A₂'][index]}</text>
           </g>
         ))}

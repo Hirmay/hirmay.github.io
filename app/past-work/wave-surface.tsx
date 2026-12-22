@@ -171,7 +171,7 @@ export function WaveSurface() {
       ctx.closePath();
       ctx.fillStyle = shade(q.zm, 0.92);
       ctx.fill();
-      ctx.strokeStyle = q.row % 4 === 0 ? 'rgba(21,32,61,0.32)' : 'rgba(21,32,61,0.1)';
+      ctx.strokeStyle = q.row % 4 === 0 ? 'rgba(15,24,48,0.32)' : 'rgba(15,24,48,0.1)';
       ctx.lineWidth = 0.6;
       ctx.stroke();
     }
@@ -195,7 +195,7 @@ export function WaveSurface() {
       if (k) ctx.lineTo(q.sx, q.sy);
       else ctx.moveTo(q.sx, q.sy);
     });
-    ctx.strokeStyle = '#f3d978';
+    ctx.strokeStyle = '#dfb650';
     ctx.lineWidth = 2.6;
     ctx.setLineDash([]);
     ctx.stroke();
@@ -203,15 +203,15 @@ export function WaveSurface() {
     const hp = project(here.x, here.t, here.z);
     ctx.beginPath();
     ctx.arc(hp.sx, hp.sy, 6, 0, Math.PI * 2);
-    ctx.fillStyle = '#f3d978';
+    ctx.fillStyle = '#dfb650';
     ctx.fill();
-    ctx.strokeStyle = '#15203d';
+    ctx.strokeStyle = '#0f1830';
     ctx.lineWidth = 2;
     ctx.stroke();
 
     // Axis labels
     ctx.fillStyle = '#aeb9d5';
-    ctx.font = '12px "Courier New", monospace';
+    ctx.font = '15px "HS Sans", sans-serif';
     const lx = project(2.2, -0.08, 0);
     ctx.fillText('x →', lx.sx, lx.sy + 14);
     const l0 = project(-2.15, 0, 0);

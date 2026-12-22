@@ -252,7 +252,7 @@ export function DiracSteps() {
                 setStep(i);
               }}
             >
-              <b>0{i + 1}</b> {s.label}
+              <b>{i + 1}</b> {s.label}
             </button>
           ))}
         </div>

@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
-import { ArrowLeft, ArrowUpRight, FileText, Mail } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, Mail } from 'lucide-react';
 import { DiracSteps } from './dirac-steps';
 import { WaveSurface } from './wave-surface';
 import { ConvergenceExplorer } from './convergence-explorer';
 import { BasisComparison, NonlinearComparison } from './basis-comparison';
 import { SiteFooter } from '../site-footer';
+import { SiteHeader } from '../site-header';
+import { HeroRidges } from './hero-ridges';
 
 export const metadata: Metadata = {
   title: 'A quantum approach for optimal control | Hirmay Sandesara',
@@ -16,79 +18,8 @@ const paper = 'https://link.springer.com/article/10.1007/s11128-025-04710-z';
 const arxiv = 'https://arxiv.org/abs/2407.02864';
 const email = 'mailto:hirmaysandesara@gmail.com';
 
-// Exact backward solution of Example 1 for the hero sketch:
-// Ψ(x, t) = (1 + τ)^(-1/2) exp(−x² / (2 h_w (1 + τ))), τ = t_f − t, and x*(t) = 1 − t/2.
-function HeroRidges() {
-  const hw = 0.5;
-  const slices = [1, 0.8, 0.6, 0.4, 0.2, 0];
-  const W = 560;
-  const xToS = (x: number) => 40 + ((x + 2.6) / 5.2) * (W - 80);
-  const base = (k: number) => 92 + k * 38;
-  const amp = 92;
-  return (
-    <figure className="micro-motif qoc-hero-figure">
-      <div className="micro-motif-heading">
-        <span>Ψ(x, t), solved backward</span>
-        <small>from the terminal cost</small>
-      </div>
-      <svg viewBox={`0 0 ${W} 350`} role="img" aria-labelledby="ridge-title ridge-desc">
-        <title id="ridge-title">The wave function solved backward from the terminal cost</title>
-        <desc id="ridge-desc">
-          Slices of the wave function for Example 1 at t equals 1 down to 0, each wider than the last. A gold path marks
-          the optimal state x star of t, which moves from 1 to one half.
-        </desc>
-        {slices.map((t, k) => {
-          const tau = 1 - t;
-          const pts = Array.from({ length: 121 }, (_, i) => {
-            const x = -2.6 + (5.2 * i) / 120;
-            const v = Math.exp((-x * x) / (2 * hw * (1 + tau))) / Math.sqrt(1 + tau);
-            return `${i ? 'L' : 'M'}${xToS(x).toFixed(1)} ${(base(k) - amp * v).toFixed(1)}`;
-          }).join(' ');
-          return (
-            <g key={t} className="qoc-ridge" style={{ animationDelay: `${k * 0.32}s` }}>
-              <path className="qoc-ridge-fill" d={`${pts} L${xToS(2.6)} ${base(k)} L${xToS(-2.6)} ${base(k)} Z`} />
-              <path className="qoc-ridge-line" d={pts} pathLength={1} />
-              <text x={xToS(-2.6) - 6} y={base(k) - 4} textAnchor="end">{t.toFixed(1)}</text>
-            </g>
-          );
-        })}
-        <path
-          className="qoc-ridge-path"
-          pathLength={1}
-          d={slices
-            .map((t, k) => {
-              const x = 1 - t / 2;
-              const tau = 1 - t;
-              const v = Math.exp((-x * x) / (2 * hw * (1 + tau))) / Math.sqrt(1 + tau);
-              return `${k ? 'L' : 'M'}${xToS(x).toFixed(1)} ${(base(k) - amp * v).toFixed(1)}`;
-            })
-            .join(' ')}
-        />
-        {slices.map((t, k) => {
-          const x = 1 - t / 2;
-          const tau = 1 - t;
-          const v = Math.exp((-x * x) / (2 * hw * (1 + tau))) / Math.sqrt(1 + tau);
-          return <circle key={t} className="qoc-ridge-dot" cx={xToS(x)} cy={base(k) - amp * v} r={4.5} style={{ animationDelay: `${2.2 + (5 - k) * 0.18}s` }} />;
-        })}
-        <text className="qoc-ridge-label" x={xToS(-2.6) - 6} y={64} textAnchor="end">t</text>
-        <text className="qoc-ridge-label" x={xToS(2.6)} y={base(5) + 22} textAnchor="end">x →</text>
-        <text className="qoc-ridge-note" x={xToS(-2.6)} y={base(5) + 22}>u = h<tspan baselineShift="sub" fontSize="9">w</tspan> ∂ₓ ln Ψ = −x/(2 − t)</text>
-      </svg>
-      <figcaption>
-        Example 1, solved backward from the terminal cost Ψ(x, 1) = e<sup>−x²/2h<sub>w</sub></sup>. The gold path is the
-        optimal state x*(t) = 1 − t/2.
-      </figcaption>
-    </figure>
-  );
-}
-
-function Kicker({ n, label, light = false }: { n: string; label: string; light?: boolean }) {
-  return (
-    <div className={`section-kicker${light ? ' light-kicker' : ''}`}>
-      <span>{n}</span>
-      <p>{label}</p>
-    </div>
-  );
+function Kicker({ label }: { label: string }) {
+  return <p className="section-kicker">{label}</p>;
 }
 
 const hw = (v: string) => <>h<sub>w</sub> = {v}</>;
@@ -104,26 +35,14 @@ const results: React.ReactNode[][] = [
 
 export default function PastWork() {
   return (
-    <main className="qoc-page">
-      <header className="site-header">
-        <a className="wordmark" href="/" aria-label="Hirmay Sandesara, home">
-          HS<span>.</span>
-        </a>
-        <nav aria-label="Primary navigation">
-          <a href="/#research">Research</a>
-          <a href="/#work">Selected work</a>
-          <a href="/past-work" aria-current="page">Past work</a>
-          <a href="/#background">Background</a>
-        </nav>
-        <a className="header-cv" href="/cv.pdf" target="_blank" rel="noreferrer" aria-label="View academic CV (PDF)">
-          <FileText size={18} strokeWidth={1.7} aria-hidden="true" /> CV
-        </a>
-      </header>
+    <>
+      <SiteHeader home="/" current="work" />
+      <main className="qoc-page">
 
       <section className="qoc-hero">
         <div>
-          <a className="qoc-back" href="/#work"><ArrowLeft size={16} aria-hidden="true" /> Selected work</a>
-          <p className="eyebrow">Past work · Ahmedabad University · 2022–2025</p>
+          <a className="qoc-back" href="/#work"><ArrowLeft size={16} aria-hidden="true" /> Past work</a>
+          <p className="eyebrow">Past work at Ahmedabad University, 2022 to 2025</p>
           <h1>A quantum approach for optimal control<span>.</span></h1>
           <p className="intro">
             It is remarkable that a class of nonlinear optimal control problems can be formulated as a{' '}
@@ -147,20 +66,8 @@ export default function PastWork() {
         <HeroRidges />
       </section>
 
-      <section className="interests-band">
-        <p>The pipeline</p>
-        <div className="interest-list">
-          {['Constrained Hamiltonian', 'Dirac quantization', 'Spectral solution', 'Non-Hermitian VQE'].map((step, index) => (
-            <span key={step}>
-              <small>0{index + 1}</small>
-              {step}
-            </span>
-          ))}
-        </div>
-      </section>
-
-      <section className="qoc-section night">
-        <Kicker n="01" label="The problem" />
+      <section className="qoc-section">
+        <Kicker label="The problem" />
         <div className="qoc-grid">
           <h2>Steering a system at the least cost.</h2>
           <div className="qoc-body">
@@ -175,7 +82,7 @@ export default function PastWork() {
               backward in time from the terminal cost. Nonlinearity makes analytical solutions rare, and approximate
               solutions are often time-intensive.
             </p>
-            <p>So we asked a different question: what if the problem were a <mark className="text-highlight">quantum mechanical eigenvalue problem</mark>?</p>
+            <p>So we asked a different question: what if the problem were a quantum mechanical eigenvalue problem?</p>
           </div>
         </div>
         <div className="qoc-equation-card">
@@ -186,7 +93,7 @@ export default function PastWork() {
       </section>
 
       <section className="qoc-section tinted">
-        <Kicker n="02" label="Constraints, the Dirac way" />
+        <Kicker label="Constraints, the Dirac way" />
         <div className="qoc-grid">
           <h2>Treat the control as a constrained coordinate.</h2>
           <div className="qoc-body">
@@ -195,7 +102,7 @@ export default function PastWork() {
               quantization programme, accounting for primary, secondary, first-class and second-class constraints.
             </p>
             <p>
-              For this class of problems the Dirac brackets need <mark className="text-highlight">only a 2 × 2 matrix</mark>, and its structure gives a new,
+              For this class of problems the Dirac brackets need only a 2 × 2 matrix, and its structure gives a new,
               convenient definition of the Dirac bracket for optimal control.
             </p>
           </div>
@@ -204,7 +111,7 @@ export default function PastWork() {
       </section>
 
       <section className="qoc-section">
-        <Kicker n="03" label="From commutators to a wave equation" />
+        <Kicker label="From commutators to a wave equation" />
         <div className="qoc-grid">
           <h2>Make Planck’s constant imaginary, and the control appears.</h2>
           <div className="qoc-body">
@@ -241,7 +148,7 @@ export default function PastWork() {
       </section>
 
       <section className="qoc-section night">
-        <Kicker n="04" label="The wave function" />
+        <Kicker label="The wave function" />
         <div className="qoc-grid">
           <h2>The optimal path rides on Ψ.</h2>
           <div className="qoc-body">
@@ -254,8 +161,8 @@ export default function PastWork() {
             </p>
             <p>
               The surface shows Ψ spreading backward from the terminal Gaussian. The gold curve is the state x*(t),
-              obtained by integrating ẋ = u with u = h<sub>w</sub> ∂<sub>x</sub> ln Ψ: <mark className="text-highlight">the control is the slope of
-              ln Ψ at the current state</mark>.
+              obtained by integrating ẋ = u with u = h<sub>w</sub> ∂<sub>x</sub> ln Ψ: the control is the slope of
+              ln Ψ at the current state.
             </p>
           </div>
         </div>
@@ -263,7 +170,7 @@ export default function PastWork() {
       </section>
 
       <section className="qoc-section tinted">
-        <Kicker n="05" label="Spectral solution" />
+        <Kicker label="Spectral solution" />
         <div className="qoc-grid">
           <h2>Expand, diagonalise, evolve backward.</h2>
           <div className="qoc-body">
@@ -277,7 +184,7 @@ export default function PastWork() {
             </p>
             <p>
               We expect the classical optimum as h<sub>w</sub> → 0 and N → ∞. At fixed h<sub>w</sub>, though, the
-              <mark className="text-highlight">nature of the eigenvalues decides whether a larger N helps</mark>. Try it below.
+              nature of the eigenvalues decides whether a larger N helps. Try it below.
             </p>
           </div>
         </div>
@@ -285,13 +192,13 @@ export default function PastWork() {
       </section>
 
       <section className="qoc-section">
-        <Kicker n="06" label="When the basis matters" />
+        <Kicker label="When the basis matters" />
         <div className="qoc-grid">
           <h2>Gibbs oscillations, and how to remove them.</h2>
           <div className="qoc-body">
             <p>
               For ẋ = −2x + u/2 the sinusoidal expansion converges slowly in the control, which oscillates in a way akin
-              to the Gibbs phenomenon. Replacing it with <mark className="text-highlight">Legendre polynomials</mark> on [−1, 1] yields a PI error of about
+              to the Gibbs phenomenon. Replacing it with Legendre polynomials on [−1, 1] yields a PI error of about
               10<sup>−4</sup> % with only 16 to 20 functions.
             </p>
             <table className="qoc-table compact">
@@ -313,13 +220,13 @@ export default function PastWork() {
       </section>
 
       <section className="qoc-section tinted">
-        <Kicker n="07" label="Nonlinear dynamics" />
+        <Kicker label="Nonlinear dynamics" />
         <div className="qoc-grid">
           <h2>A cubic drift, and still a linear wave equation.</h2>
           <div className="qoc-body">
             <p>
               For ẋ = −x³ + u with J = ½x(2)² + ½∫(x² + u²) dt, the drift a(x) = −x³ and the cost V(x) = x²/2 enter
-              Ĥ<sub>w</sub> directly; <mark className="text-highlight">nothing in the method is linearised</mark>.
+              Ĥ<sub>w</sub> directly; nothing in the method is linearised.
             </p>
             <p>
               The framework extends to several dimensions through product bases. A two-dimensional example with
@@ -331,7 +238,7 @@ export default function PastWork() {
       </section>
 
       <section className="qoc-section night">
-        <Kicker n="08" label="On a quantum computer" />
+        <Kicker label="On a quantum computer" />
         <div className="qoc-grid">
           <h2>Eigenstates of a non-Hermitian Hamiltonian, variationally.</h2>
           <div className="qoc-body">
@@ -354,8 +261,8 @@ export default function PastWork() {
       </section>
 
       <section className="qoc-section">
-        <Kicker n="09" label="Results at a glance" />
-        <div className="qoc-table-wrap">
+        <Kicker label="Results at a glance" />
+        <div className="qoc-table-wrap" tabIndex={0} role="region" aria-label="Published results">
           <table className="qoc-table">
             <thead>
               <tr><th>Example</th><th>Dynamics</th><th>Setup</th><th>Our PI</th><th>Reference PI</th><th>Error</th></tr>
@@ -374,7 +281,7 @@ export default function PastWork() {
       </section>
 
       <section className="qoc-section tinted">
-        <Kicker n="10" label="Limits, stated plainly" />
+        <Kicker label="Limits, stated plainly" />
         <div className="qoc-grid">
           <h2>What the method does not yet show.</h2>
           <div className="qoc-body">
@@ -386,7 +293,7 @@ export default function PastWork() {
             </ul>
             <p>
               A product basis grows as N<sup>d</sup> with the dimension d. That is the curse of dimensionality that
-              <mark className="text-highlight">tensor-network methods</mark>, the subject of my current research, are built to tame.
+              tensor-network methods, the subject of my current research, are built to tame.
             </p>
             <div className="hero-actions">
               <a className="primary-action" href="/#research">See my current research</a>
@@ -396,8 +303,9 @@ export default function PastWork() {
         </div>
       </section>
 
+      </main>
       <SiteFooter />
-    </main>
+    </>
   );
 }
 
@@ -406,7 +314,7 @@ function AnsatzSketch() {
   const y = (q: number) => 40 + q * 44;
   return (
     <figure className="qoc-ansatz">
-      <svg viewBox="0 0 660 230" role="img" aria-labelledby="ansatz-title">
+      <div className="qoc-scroll" tabIndex={0} role="region" aria-label="Circuit sketch"><svg viewBox="0 0 660 230" role="img" aria-labelledby="ansatz-title">
         <title id="ansatz-title">A four-qubit ansatz similar to EfficientSU2: rotation layers and a chain of CNOT gates</title>
         {wires.map((q) => (
           <g key={q}>
@@ -436,9 +344,9 @@ function AnsatzSketch() {
         <g className="qoc-measure">
           <rect x={540} y={20} width={96} height={160} rx={2} />
           <text x={588} y={95} textAnchor="middle">⟨Â(E)⟩</text>
-          <text x={588} y={115} textAnchor="middle" className="small">→ min over θ, E</text>
+          <text x={588} y={115} textAnchor="middle" className="small">min over θ, E</text>
         </g>
-      </svg>
+      </svg></div>
       <figcaption>
         Schematic of an EfficientSU2-like ansatz: layers of single-qubit rotations around a chain of CNOT gates. The
         paper uses fewer entangling layers than the standard EfficientSU2.

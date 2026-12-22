@@ -7,7 +7,7 @@ import { solveExample1 } from './solver';
 const basisSizes = [2, 4, 8, 16];
 const planckValues = [0.2, 0.1, 0.05];
 
-const WAVE = '#3157d5';
+const WAVE = '#2b4ca6';
 const EXACT = '#181c22';
 
 export function ConvergenceExplorer() {
@@ -17,14 +17,14 @@ export function ConvergenceExplorer() {
   const error = (100 * (solution.pi - solution.piExact)) / solution.piExact;
   const key = `${n}-${hw}`;
   const legend = [
-    { label: <>Wave-function solution · N = {n}, h<sub>w</sub> = {hw}</>, color: WAVE },
+    { label: <>Wave-function solution, N = {n}, h<sub>w</sub> = {hw}</>, color: WAVE },
     { label: 'Analytic optimum', color: EXACT, dash: '6 5' },
   ];
 
   return (
     <figure className="qoc-card qoc-explorer">
       <div className="qoc-card-heading">
-        <span>Example 1 · live</span>
+        <span>Example 1, live</span>
         <small>ẋ = u, &nbsp;J = ½ x(1)² + ½ ∫ u² dt, &nbsp;x(0) = 1</small>
       </div>
 
@@ -50,7 +50,7 @@ export function ConvergenceExplorer() {
             <>
               <span>Performance index</span>
               <strong>{solution.pi.toFixed(6)}</strong>
-              <small>optimum 0.25 · error {error < 0.001 ? '< 0.001' : error.toFixed(error < 1 ? 3 : 1)} %</small>
+              <small>optimum 0.25, error {error < 0.001 ? '< 0.001' : error.toFixed(error < 1 ? 3 : 1)} %</small>
             </>
           ) : (
             <>

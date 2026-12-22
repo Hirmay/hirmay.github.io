@@ -1,344 +1,307 @@
-import {
-  ArrowDown,
-  ArrowUpRight,
-  FileText,
-  GraduationCap,
-  Mail,
-} from 'lucide-react';
+import { ArrowDown, ArrowUpRight, Mail } from 'lucide-react';
 import { ChargeFlowDiagram } from './tensor-diagrams';
-import { ResearchResults } from './research-results';
 import { EdgeNetworks } from './edge-networks';
 import { HeroNetworkSketch } from './hero-network-sketch';
+import { HeroRidges } from './past-work/hero-ridges';
+import { LatticeHop } from './lattice-hop';
 import { SiteFooter } from './site-footer';
+import { SiteHeader } from './site-header';
+import { SizeFigure } from './size-figure';
+import { ThermalExplorer } from './thermal-explorer';
 
-const links = {
-  email: 'mailto:hirmaysandesara@gmail.com',
-  github: 'https://github.com/hirmay',
-  linkedin: 'https://www.linkedin.com/in/hirmay-sandesara-504874198',
-  scholar: 'https://scholar.google.com/citations?user=NhJzdIsAAAAJ&hl=en',
-};
+const email = 'mailto:hirmaysandesara@gmail.com';
+const paper = 'https://arxiv.org/abs/2612.23522';
 
-const researchInterests = [
-  'Tensor-network algorithms',
-  'Quantum many-body systems',
-  'Fermionic dynamics',
-  'Thermal-state simulation',
+const papers = [
+  {
+    year: '2026',
+    title: 'MPS Compressed Majorana Propagation',
+    text: 'H. Sandesara, B. Decker and C. B. Mendl. Preprint, arXiv:2612.23522.',
+    links: [['arXiv', paper]],
+  },
+  {
+    year: '2026',
+    title: 'Poster: MPS Compressed Majorana Propagation',
+    text: 'Tensor Network based approaches to Quantum Many-Body Systems, Isaac Newton Institute, Cambridge, October 2026.',
+    links: [['Poster (PDF)', '/poster.pdf']],
+  },
+  {
+    year: '2025',
+    title: 'A quantum approach for optimal control',
+    text: <>H. Sandesara, A. Shukla and P. Vedula. <em>Quantum Information Processing</em> 24, 95.</>,
+    links: [['Interactive story', '/past-work'], ['Journal', 'https://doi.org/10.1007/s11128-025-04710-z'], ['arXiv', 'https://arxiv.org/abs/2407.02864']],
+  },
+  {
+    year: '2022',
+    title: 'Space Sustainability Using Quantum Computing',
+    text: 'H. Sandesara et al. White paper, OSF Preprints. Space-debris removal written as knapsack and routing problems.',
+    links: [['OSF', 'https://doi.org/10.31219/osf.io/wndfb']],
+  },
 ];
 
-function MajoranaStringMotif() {
-  return (
-    <figure className="micro-motif majorana-string-motif">
-      <div className="micro-motif-heading">
-        <span>Majorana string</span>
-        <small>endpoint-local</small>
-      </div>
-      <svg
-        viewBox="0 0 340 112"
-        role="img"
-        aria-labelledby="majorana-motif-title majorana-motif-description"
-      >
-        <title id="majorana-motif-title">A long Majorana string stored through its endpoints</title>
-        <desc id="majorana-motif-description">
-          Gamma a and gamma b act at opposite endpoints. The crossed interior sites
-          contribute virtual parity information instead of a stored numerical string.
-        </desc>
-        <path className="motif-bond" d="M43 61 C102 56 235 66 297 60" />
-        <path className="motif-parity-path" d="M81 61 C130 31 211 30 260 60" />
-        {[92, 132, 172, 212, 252].map((x) => (
-          <g key={x}>
-            <rect className="motif-site" x={x - 8} y="53" width="16" height="16" rx="1.5" />
-            <path className="motif-leg" d={`M${x} 69 L${x} 87`} />
-          </g>
-        ))}
-        <circle className="motif-endpoint" cx="52" cy="61" r="18" />
-        <circle className="motif-endpoint" cx="288" cy="61" r="18" />
-        <text className="motif-endpoint-copy" x="52" y="66">γₐ</text>
-        <text className="motif-endpoint-copy" x="288" y="66">γᵦ</text>
-        <text className="motif-path-copy" x="171" y="25">virtual parity remembers the middle</text>
-        <text className="motif-tiny-copy" x="171" y="105">two numerical endpoints · one charge trail</text>
-      </svg>
-    </figure>
-  );
-}
+const research = [
+  {
+    when: 'Master’s thesis, completed Nov 2026',
+    title: 'Technical University of Munich',
+    text: 'Operator matrix product states for Majorana propagation, supervised by Prof. Christian B. Mendl. Grade 1.0, the best on the German scale.',
+  },
+  {
+    when: 'May to Oct 2026',
+    title: 'Fraunhofer IIS, Quantum Compilation Group',
+    text: 'Student researcher with Sarah Volkamer and Daniel D. Scherer. I integrated automated cut selection into a circuit-cutting package, surveyed cutting methods for multi-qubit gates, and wrote notebooks to test the cut-finding approaches.',
+  },
+  {
+    when: 'Apr to Aug 2024',
+    title: 'Quantum Open Source Foundation',
+    text: 'Mentee of Ryan Hill, qBraid. One of about 40 chosen from more than 200 applicants. I worked on the design of a Python framework for quantum reservoir computing and its connection to QuEra’s computing resources.',
+  },
+  {
+    when: 'Sep 2023 to May 2024',
+    title: 'Ahmedabad University',
+    text: 'Research assistant on the optimal control paper: the multidimensional formulation and a variational quantum method for its non-Hermitian Hamiltonians.',
+  },
+  {
+    when: 'Jul to Dec 2022',
+    title: 'Artificial Brain',
+    text: 'Quantum computing intern. I co-wrote the space-debris white paper, and worked on scheduling for Earth-observation satellites and a D-Wave prototype for portfolio optimisation.',
+  },
+];
 
-function CompressionMotif() {
+const projects = [
+  {
+    when: 'MIT iQuHACK, IonQ Challenge, 2026',
+    prize: 'Second prize',
+    title: 'Distilling entanglement on a tight budget',
+    text: 'I led a team of four. Our heuristic parity-check protocol worked with a minimal, single-Bell-pair budget, claimed network links at a fidelity of at least 0.9 and scored 89.',
+    links: [['Code and report', 'https://github.com/Hirmay/iQuHack-IonQ-Challenge---2nd-Prize']],
+  },
+  {
+    when: 'QHack Open Hackathon, 2024',
+    prize: 'Third prize',
+    title: 'Shallow circuits for open quantum systems',
+    text: 'Third in the Seeing the Future challenge and in the AWS top 3. I led the work on shallow circuits for state preparation and time evolution. We tested state preparation on synthetic data and Alzheimer’s patient data, using NVIDIA cuQuantum on GPUs.',
+    links: [['Code and report', 'https://github.com/Hirmay/Qhack']],
+  },
+  {
+    when: 'Classiq QRISE Challenge, 2024',
+    prize: 'Winner',
+    title: 'Coupled oscillators on a quantum computer',
+    text: 'We derived the Hamiltonian and built state preparation and simulation on Classiq’s platform, trading circuit depth against fidelity.',
+    links: [['Code', 'https://github.com/Hirmay/QRise/tree/main']],
+  },
+  {
+    when: 'Open source',
+    title: 'Qiskit',
+    text: 'Uniform-superposition state preparation in the circuit library, help with a Terra bug fix, material on Grover’s algorithm for the textbook, and more than 5,000 words translated into Hindi.',
+    links: [['Circuit library', 'https://github.com/Qiskit/qiskit/pull/12112'], ['Bug fix', 'https://github.com/Qiskit/qiskit/pull/4948']],
+  },
+];
+
+function Links({ items }: { items: string[][] }) {
   return (
-    <figure className="micro-motif compression-motif">
-      <div className="micro-motif-heading">
-        <span>After the update</span>
-        <small>compress, but keep the sectors</small>
-      </div>
-      <svg
-        viewBox="0 0 380 130"
-        role="img"
-        aria-labelledby="compression-title compression-description"
-      >
-        <title id="compression-title">Charge-aware singular value compression</title>
-        <desc id="compression-description">
-          A wide bond carrying even and odd charge sectors is compressed by a
-          sector-aware singular value decomposition into a smaller bond.
-        </desc>
-        <rect className="compress-tensor" x="24" y="44" width="42" height="42" rx="2" />
-        <rect className="compress-tensor" x="126" y="44" width="42" height="42" rx="2" />
-        <path className="compress-sector even" d="M66 55 C87 49 104 50 126 55" />
-        <path className="compress-sector odd" d="M66 66 C88 62 104 63 126 66" />
-        <path className="compress-sector spare" d="M66 77 C88 82 105 82 126 77" />
-        <text className="compress-charge" x="96" y="40">q = 0, 1</text>
-        <path className="compress-arrow" d="M185 65 C206 65 217 65 236 65" />
-        <path className="compress-arrow" d="M230 59 L237 65 L230 71" />
-        <text className="compress-svd" x="211" y="48">SVD</text>
-        <rect className="compress-tensor after" x="253" y="44" width="42" height="42" rx="2" />
-        <rect className="compress-tensor after" x="338" y="44" width="42" height="42" rx="2" />
-        <path className="compress-sector kept" d="M295 60 C310 56 324 57 338 60" />
-        <path className="compress-sector kept odd" d="M295 72 C311 76 324 76 338 72" />
-        <text className="compress-rank" x="317" y="31">χ → χ̃</text>
-        <text className="motif-tiny-copy" x="190" y="118">truncate within charge blocks, not across them</text>
-      </svg>
-    </figure>
+    <p className="entry-links">
+      {items.map(([label, href]) => (
+        <a key={href} href={href}>{label} {href.startsWith('http') && <ArrowUpRight size={15} aria-hidden="true" />}</a>
+      ))}
+    </p>
   );
 }
 
 export default function Home() {
   return (
-    <main>
-      <header className="site-header">
-        <a className="wordmark" href="#top" aria-label="Hirmay Sandesara, home">
-          HS<span>.</span>
-        </a>
-        <nav aria-label="Primary navigation">
-          <a href="#research">Research</a>
-          <a href="#work">Selected work</a>
-          <a href="/past-work">Past work</a>
-          <a href="#background">Background</a>
-        </nav>
-        <a className="header-cv" href="/cv.pdf" target="_blank" rel="noreferrer" aria-label="View academic CV (PDF)">
-          <FileText size={18} strokeWidth={1.7} aria-hidden="true" /> CV
-        </a>
-      </header>
-
-      <section className="hero" id="top">
-        <div className="hero-copy">
-          <p className="eyebrow">M.Sc. graduate · Technical University of Munich</p>
-          <h1>
-            Hirmay
-            <br />
-            Sandesara<span>.</span>
-          </h1>
-          <p className="intro">
-            I develop numerical methods for quantum many-body systems. My current
-            work focuses on <mark className="text-highlight">tensor-network representations for fermionic dynamics</mark>,
-            with the aim of avoiding explicit exponential storage while keeping the
-            underlying physics visible in the algorithm.
-          </p>
-          <p className="phd-status">
-            <strong>I’m looking for PhD positions starting in <span className="phd-start">Fall 2027.</span></strong>
-          </p>
-          <div className="hero-actions">
-            <a className="primary-action" href="#research">
-              Read about my research <ArrowDown size={17} />
-            </a>
-            <a className="text-action" href={links.email}>
-              <Mail size={18} strokeWidth={1.7} aria-hidden="true" /> Get in touch
-            </a>
-          </div>
-        </div>
-
-        <div className="portrait-wrap">
-          <HeroNetworkSketch />
-          <div className="portrait-frame">
-            <img
-              src="/hirmay-sandesara.jpg"
-              alt="Portrait of Hirmay Sandesara"
-              className="portrait"
-            />
-          </div>
-          <p className="portrait-note">Based in Munich, Germany</p>
-        </div>
-      </section>
-
-      <section className="research-section" id="research">
-        <div className="section-kicker">
-          <span>01</span>
-          <p>Current research</p>
-        </div>
-        <div className="research-grid">
-          <div>
-            <p className="supervision">Supervised by Prof. Christian B. Mendl</p>
-            <h2>Tracking fermionic parity inside a matrix product state.</h2>
-          </div>
-          <div className="research-body">
-            <p>
-              I am developing an operator-space matrix product state approach for
-              propagating Majorana operators in fermionic systems with long-range
-              interactions. Long Jordan-Wigner and Majorana strings make the signs
-              difficult to handle without storing a rapidly growing set of terms.
+    <>
+      <SiteHeader />
+      <main id="top">
+        <section className="hero">
+          <div className="hero-copy">
+            <p className="section-kicker">M.Sc. graduate, Technical University of Munich</p>
+            <h1>
+              Hirmay
+              <br />
+              Sandesara<span>.</span>
+            </h1>
+            <p className="intro">
+              I develop numerical methods for quantum many-body systems. My latest paper compresses the operators of
+              interacting fermions into matrix product states and <mark className="text-highlight">reads their minus signs from the bonds</mark>.
             </p>
-            <p>
-              My approach places <mark className="text-highlight">virtual <span className="math">ℤ₂</span> charge
-              labels</mark> on the MPS bonds. These labels record the accumulated fermionic
-              parity, so the string signs can be recovered from endpoint and virtual-
-              state information. The tensor contractions and SVD compression remain
-              charge-aware throughout.
+            <p className="phd-status">
+              <strong>I’m looking for a PhD position starting in <span className="phd-start">Fall 2027.</span></strong>
             </p>
+            <div className="hero-actions">
+              <a className="primary-action" href="#research">
+                See the main result <ArrowDown size={17} aria-hidden="true" />
+              </a>
+              <a className="text-action" href={paper}>
+                arXiv:2612.23522 <ArrowUpRight size={16} aria-hidden="true" />
+              </a>
+              <a className="text-action" href={email}>
+                <Mail size={18} strokeWidth={1.7} aria-hidden="true" /> Get in touch
+              </a>
+            </div>
           </div>
-        </div>
 
-        <MajoranaStringMotif />
-        <EdgeNetworks />
+          <div className="portrait-wrap">
+            <HeroNetworkSketch />
+            <div className="portrait-frame">
+              <img src="/hirmay-sandesara.jpg" alt="Portrait of Hirmay Sandesara" className="portrait" width={901} height={1120} />
+            </div>
+            <p className="portrait-note">Based in Munich, Germany</p>
+          </div>
+        </section>
 
-        <div className="method-card">
-          <div className="method-copy">
+        <section className="result-section" id="research">
+          <p className="section-kicker">Main result of my master’s thesis</p>
+          <div className="section-grid">
+            <h2>6 to 16 times closer to the reference, for the same storage.</h2>
             <div>
-              <p className="method-label">Virtual charge rule</p>
-              <p className="equation">q<sub>R</sub> = q<sub>L</sub> ⊕ p(s)</p>
+              <p>
+                Electrons that hop between sites and repel each other are hard to simulate. Majorana propagation writes
+                their thermal state as a sum of operator strings and keeps the strings whose coefficients are large enough.
+                As the system cools, their number outgrows the computer.
+              </p>
+              <p>
+                I store the same coefficients as a matrix product state (MPS). Below it is compared with the code used by
+                Rudolph et al., which we ran on the same 19 sites. The MPS shown never stores more numbers.
+              </p>
             </div>
-            <p>
-              The bond charge is a small bookkeeping variable with a useful job: it
-              remembers the parity accumulated to the left of the current site.
-            </p>
           </div>
-          <ChargeFlowDiagram />
-        </div>
-        <ResearchResults />
-      </section>
+          <ThermalExplorer />
+        </section>
 
-      <section className="interests-band">
-        <p>Research interests</p>
-        <div className="interest-list">
-          {researchInterests.map((interest, index) => (
-            <span key={interest}>
-              <small>0{index + 1}</small>
-              {interest}
-            </span>
-          ))}
-        </div>
-      </section>
-
-      <section className="work-section" id="work">
-        <div className="section-kicker">
-          <span>02</span>
-          <p>Selected work</p>
-        </div>
-        <div className="work-heading">
-          <h2>A few problems<br />I have worked on.</h2>
-          <div>
-            <p>
-              My path into tensor networks grew out of quantum algorithms, simulation,
-              and open-source work. I like problems where mathematical structure can
-              be turned into a practical numerical method.
-            </p>
-            <CompressionMotif />
+        <section className="research-section" id="method">
+          <p className="section-kicker">How it works</p>
+          <div className="section-grid">
+            <h2>One parity bit per bond replaces the long sign.</h2>
+            <div>
+              <p>
+                Swapping two fermions flips a sign, so a hop between distant sites depends on everything in between. A
+                matrix product state stores the lattice as a chain, row by row, and neighbours in different rows end up
+                far apart.
+              </p>
+              <p>
+                Each bond of our MPS carries one extra bit: the parity of everything to its left. The sign of a hop can
+                then be read next to its two ends.
+              </p>
+            </div>
           </div>
-        </div>
-
-        <div className="work-list">
-          <article className="work-item">
-            <div className="work-meta">
-              <span>Research publication</span>
-              <time>2025</time>
-            </div>
-            <h3>Quantum approach to nonlinear optimal control</h3>
-            <p>
-              I developed and implemented a modified variational quantum algorithm
-              for a multidimensional nonlinear optimal-control framework involving
-              broken-PT-symmetric systems. The work was published in <em>Quantum
-              Information Processing</em>.
-            </p>
-            <div className="work-links">
-              <a href="/past-work">
-                Read the story <ArrowUpRight size={17} />
-              </a>
-              <a href="https://link.springer.com/article/10.1007/s11128-025-04710-z" target="_blank" rel="noreferrer">
-                View publication <ArrowUpRight size={17} />
-              </a>
-            </div>
-          </article>
-
-          <article className="work-item">
-            <div className="work-meta">
-              <span>MIT iQuHack · IonQ Challenge</span>
-              <time>2026</time>
-            </div>
-            <h3>Entanglement distillation with a minimal Bell-pair budget</h3>
-            <p>
-              I led the team that built a heuristic parity-check protocol for
-              entanglement distillation. We placed second with a score of 89 and
-              high-fidelity edge claiming of at least 0.9.
-            </p>
-            <a href="https://github.com/Hirmay/iQuHack-IonQ-Challenge---2nd-Prize" target="_blank" rel="noreferrer">
-              View project <ArrowUpRight size={17} />
-            </a>
-          </article>
-
-          <article className="work-item">
-            <div className="work-meta">
-              <span>Open source</span>
-              <time>Ongoing</time>
-            </div>
-            <h3>Tools and learning resources for quantum computing</h3>
-            <p>
-              I have contributed to Qiskit&apos;s circuit library and textbook, fixed a
-              Qiskit Terra bug, and translated more than 5,000 words of educational
-              material into Hindi.
-            </p>
-            <a href={links.github} target="_blank" rel="noreferrer">
-              Visit GitHub <ArrowUpRight size={17} />
-            </a>
-          </article>
-        </div>
-      </section>
-
-      <section className="background-section" id="background">
-        <div className="section-kicker light-kicker">
-          <span>03</span>
-          <p>Background</p>
-        </div>
-        <div className="background-grid">
-          <div>
-            <h2>I am interested in efficient numerical algorithms for quantum many-body simulation.</h2>
-            <p>
-              I am especially interested in tensor-network methods for fermionic
-              dynamics, thermal states, and strongly interacting systems. I want to
-              understand not only whether an algorithm works, but <mark className="text-highlight">when its ranks stay
-              manageable</mark>, what accuracy costs, and where the representation begins to fail.
-            </p>
-          </div>
-          <div className="timeline">
-            <article>
-              <GraduationCap size={21} />
+          <LatticeHop />
+          <div className="method-card">
+            <div className="method-copy">
               <div>
-                <span>2024 — 2026</span>
-                <h3>M.Sc. Computational Science and Engineering</h3>
-                <p>Technical University of Munich · Final grade 1.4, thesis 1.0 (German scale, 1.0 best)</p>
-                <small>TUM merit-based tuition waiver · Deutschlandstipendium</small>
+                <p className="method-label">The charge rule</p>
+                <p className="equation">q<sub>R</sub> = q<sub>L</sub> ⊕ p(s)</p>
               </div>
-            </article>
-            <article>
-              <GraduationCap size={21} />
-              <div>
-                <span>2019 — 2023</span>
-                <h3>B.Tech. Computer Science and Engineering</h3>
-                <p>Ahmedabad University · Rank 2 of 140</p>
-                <small>Graduated with highest excellence</small>
-              </div>
-            </article>
+              <p>
+                The charge to the right of a tensor is the charge to its left plus the parity of the site, modulo 2. The
+                three steps below apply one long-range term with it.
+              </p>
+            </div>
+            <ChargeFlowDiagram />
           </div>
-        </div>
-      </section>
+          <EdgeNetworks />
+          <SizeFigure />
+          <div className="findings">
+            <h3>Where it stops</h3>
+            <p>
+              Growing bonds are the bottleneck. In real time, each further unit of time costs four to eight times the one
+              before. When few strings branch, as at short real times, keeping the strings one by one is faster.
+            </p>
+          </div>
+        </section>
 
-      <section className="contact-section">
-        <p className="eyebrow">Let&apos;s talk</p>
-        <h2>Interested in working together?</h2>
-        <p>
-          I would be glad to hear about PhD opportunities and research conversations
-          in tensor networks, quantum simulation, and computational many-body physics.
-        </p>
-        <a className="contact-email" href={links.email}>
-          hirmaysandesara@gmail.com <ArrowUpRight size={25} />
-        </a>
-      </section>
+        <section className="papers-section" id="papers">
+          <h2>Papers and talks</h2>
+          <ul className="paper-list">
+            {papers.map((item) => (
+              <li key={item.title}>
+                <span>{item.year}</span>
+                <div>
+                  <h3>{item.title}</h3>
+                  <p>{item.text}</p>
+                </div>
+                <Links items={item.links} />
+              </li>
+            ))}
+          </ul>
+        </section>
 
+        <section className="work-section" id="work">
+          <p className="section-kicker">Past work</p>
+          <div className="story">
+            <div>
+              <h2>Steering a system by solving a wave equation.</h2>
+              <p>
+                Before tensor networks, I worked on optimal control at Ahmedabad University: how to steer a system at the
+                least cost. For a class of nonlinear problems, we showed that the answer follows from a linear
+                Schrödinger-type equation, solved backward from the final cost. The best control is then the slope of
+                ln Ψ at the current state.
+              </p>
+              <div className="hero-actions">
+                <a className="primary-action" href="/past-work">Read the interactive story</a>
+                <a className="text-action" href="https://doi.org/10.1007/s11128-025-04710-z">Published paper <ArrowUpRight size={16} aria-hidden="true" /></a>
+              </div>
+            </div>
+            <HeroRidges />
+          </div>
+          <div className="entries">
+            <div>
+              <h3>Research</h3>
+              <ul>
+                {research.map((item) => (
+                  <li key={item.title}>
+                    <p className="entry-when">{item.when}</p>
+                    <h4>{item.title}</h4>
+                    <p>{item.text}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h3>Projects</h3>
+              <ul>
+                {projects.map((item) => (
+                  <li key={item.title}>
+                    <p className="entry-when">{item.when}{item.prize && <strong>{item.prize}</strong>}</p>
+                    <h4>{item.title}</h4>
+                    <p>{item.text}</p>
+                    <Links items={item.links} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section className="background-section" id="background">
+          <div className="section-grid">
+            <div>
+              <h2>When do the ranks stay small, and what does accuracy cost?</h2>
+              <p>
+                Those are the questions I want to work on. I am most interested in tensor networks for fermions, thermal
+                states and strongly interacting systems, and I care as much about where a representation fails as where it
+                works.
+              </p>
+              <p>If you have a PhD position, or want to talk about any of this, please write to me.</p>
+              <a className="contact-email" href={email}>hirmaysandesara<wbr />@gmail.com</a>
+            </div>
+            <dl className="timeline">
+              <div>
+                <dt>2024 to 2026</dt>
+                <dd><strong>M.Sc. Computational Science and Engineering</strong>Technical University of Munich. Final grade 1.4, thesis 1.0 (German scale, 1.0 is best). Merit-based tuition waiver and Deutschlandstipendium.</dd>
+              </div>
+              <div>
+                <dt>2019 to 2023</dt>
+                <dd><strong>B.Tech. Computer Science and Engineering</strong>Ahmedabad University. Rank 2 of 140, certificate of highest excellence.</dd>
+              </div>
+              <div>
+                <dt>Teaching</dt>
+                <dd>Tutorials and labs in computer networks and advanced statistics for more than 190 students, January to May 2023.</dd>
+              </div>
+            </dl>
+          </div>
+        </section>
+      </main>
       <SiteFooter />
-    </main>
+    </>
   );
 }

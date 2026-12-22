@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useWidth } from './use-width';
 import { Pause, Play, RotateCcw } from 'lucide-react';
 
 const updateSteps = [
@@ -15,9 +16,9 @@ const updateSteps = [
     description: 'The two endpoint tensors receive the local maps and the signs from the old prefix charges. No numerical parity string is applied to the tensors in between.',
   },
   {
-    label: 'Toggle interval',
-    title: 'Toggle the virtual charges across [i, j).',
-    description: 'XOR with 1 updates the bonds between the endpoints. The charge is restored after the right endpoint; the middle tensors retain their numerical entries.',
+    label: 'Flip the interval',
+    title: 'Flip the virtual charges between the endpoints.',
+    description: 'Every bond between the endpoints changes parity. After the right endpoint the charge is as before, and the middle tensors keep their numbers.',
   },
 ];
 
@@ -25,6 +26,11 @@ export function ChargeFlowDiagram() {
   const [playhead, setPlayhead] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [sequence, setSequence] = useState(0);
+  const [ref, width] = useWidth<HTMLDivElement>(1040);
+  const small = width < 640;
+  // Centres of the two endpoints and of the middle tensor, and the ends of the chain.
+  const g = small ? { w: 480, l: 6, a: 90, m: 240, b: 390, r: 474 } : { w: 1040, l: 44, a: 256, m: 520, b: 784, r: 996 };
+  const signB = small ? g.b - 104 : g.b + 13;
   const step = Math.min(updateSteps.length - 1, Math.floor(playhead));
   const completed = playhead >= updateSteps.length;
   const playbackLabel = playing ? 'Pause update' : completed ? 'Replay update' : playhead > 0 ? 'Resume update' : 'Play update';
@@ -64,8 +70,7 @@ export function ChargeFlowDiagram() {
   return (
     <figure className="charge-diagram" data-step={step} data-playing={playing}>
       <div className="diagram-heading">
-        <span>Endpoint-prefix update</span>
-        <small>one long-range Majorana term</small>
+        <span>One long-range term, step by step</span>
       </div>
       <div className="diagram-toolbar">
         <button className="play-update" type="button" onClick={togglePlayback} aria-label={playbackLabel}>
@@ -82,17 +87,17 @@ export function ChargeFlowDiagram() {
               data-passed={index < step}
               onClick={() => selectStep(index)}
             >
-              <span aria-hidden="true">0{index + 1}</span>
+              <span aria-hidden="true">{index + 1}</span>
               {item.label}
             </button>
           ))}
         </div>
       </div>
       <div className="walkthrough-progress" aria-hidden="true">
-        <span style={{width:`${playhead / updateSteps.length * 100}%`}} />
+        <span style={{ width:`${playhead / updateSteps.length * 100}%`}} />
       </div>
-      <div className="diagram-scroll" tabIndex={0} role="region" aria-label="Charge-flow diagram; scroll horizontally on small screens">
-        <svg viewBox="0 0 1040 360" role="img" aria-labelledby="charge-flow-title charge-flow-description">
+      <div className="diagram-scroll" ref={ref}>
+        <svg viewBox={`0 0 ${g.w} 360`} data-small={small} role="img" aria-labelledby="charge-flow-title charge-flow-description">
           <title id="charge-flow-title">Virtual charge flow through a long-range MPS update</title>
           <desc id="charge-flow-description">{updateSteps[step].title} {updateSteps[step].description}</desc>
           <defs>
@@ -103,62 +108,62 @@ export function ChargeFlowDiagram() {
               <path d="M 0 0 L 10 5 L 0 10 z" className="arrow-head" />
             </marker>
           </defs>
-          <rect width="1040" height="360" fill="url(#paper-dots)" opacity="0.52" />
-          <path className="diagram-bond" d="M44 206 C95 202 153 210 224 205" />
-          <path className={`diagram-bond interval-bond${step === 2 ? ' toggled' : ''}`} d="M288 205 C346 198 419 211 488 205" />
-          <path className={`diagram-bond interval-bond${step === 2 ? ' toggled' : ''}`} d="M552 205 C615 210 690 199 752 205" />
-          <path className="diagram-bond" d="M816 205 C884 200 934 208 996 204" />
-          <text className="bond-copy" x="119" y="179">old</text>
-          <text className="bond-copy active" x="388" y="176">{step === 2 ? 'Q₁ → Q₁ ⊕ 1' : 'Q₁'}</text>
-          <text className="bond-copy active" x="652" y="176">{step === 2 ? 'Q₂ → Q₂ ⊕ 1' : 'Q₂'}</text>
-          <text className="bond-copy" x="904" y="178">{step === 2 ? 'restored' : 'unchanged'}</text>
+          <rect width={g.w} height="360" fill="url(#paper-dots)" opacity="0.52" />
+          <path className="diagram-bond" d={`M${g.l} 205H${g.a - 32}`} />
+          <path className={`diagram-bond interval-bond${step === 2 ? ' toggled' : ''}`} d={`M${g.a + 32} 205H${g.m - 32}`} />
+          <path className={`diagram-bond interval-bond${step === 2 ? ' toggled' : ''}`} d={`M${g.m + 32} 205H${g.b - 32}`} />
+          <path className="diagram-bond" d={`M${g.b + 32} 205H${g.r}`} />
+          <text className="bond-copy active" x={(g.a + g.m) / 2} y={small ? 164 : 178}>{step === 2 ? 'Q₁ ⊕ 1' : 'Q₁'}</text>
+          <text className="bond-copy active" x={(g.m + g.b) / 2} y={small ? 164 : 178}>{step === 2 ? 'Q₂ ⊕ 1' : 'Q₂'}</text>
+          {!small && <text className="bond-copy" x="119" y="180">unchanged</text>}
+          {!small && <text className="bond-copy" x="904" y="180">{step === 2 ? 'restored' : 'unchanged'}</text>}
 
           <g className="phase-visual" key={`${sequence}-${step}`} aria-hidden="true">
             {step === 0 && <>
-              <path className="signal-trace" pathLength="100" d="M44 205 L224 205" />
-              <path className="signal-trace delayed" pathLength="100" d="M552 205 L752 205" />
-              <rect className="sign-highlight" x="270" y="112" width="87" height="31" rx="5" />
-              <rect className="sign-highlight" x="797" y="112" width="87" height="31" rx="5" />
+              <path className="signal-trace" pathLength="100" d={`M${g.l} 205 L${g.a - 32} 205`} />
+              <path className="signal-trace delayed" pathLength="100" d={`M${g.m + 32} 205 L${g.b - 32} 205`} />
+              <rect className="sign-highlight" x={g.a + 13} y="110" width="91" height="34" rx="3" />
+              <rect className="sign-highlight" x={signB} y="110" width="91" height="34" rx="3" />
             </>}
             {step === 1 && <>
-              <path className="signal-trace" pathLength="100" d="M256 99 L256 170" />
-              <path className="signal-trace delayed" pathLength="100" d="M784 99 L784 170" />
-              <circle className="phase-halo" cx="256" cy="205" r="46" />
-              <circle className="phase-halo delayed" cx="784" cy="205" r="46" />
+              <path className="signal-trace" pathLength="100" d={`M${g.a} 99 L${g.a} 170`} />
+              <path className="signal-trace delayed" pathLength="100" d={`M${g.b} 99 L${g.b} 170`} />
+              <circle className="phase-halo" cx={g.a} cy="205" r="46" />
+              <circle className="phase-halo delayed" cx={g.b} cy="205" r="46" />
             </>}
             {step === 2 && <>
-              <path className="signal-trace interval-signal" pathLength="100" d="M288 205 L752 205" />
-              <path className="interval-bracket" pathLength="100" d="M288 259 L288 272 L752 272 L752 259" />
-              <text className="interval-status" x="520" y="146">virtual parity flipped · numerical tensors unchanged</text>
+              <path className="signal-trace interval-signal" pathLength="100" d={`M${g.a + 32} 205 L${g.b - 32} 205`} />
+              <path className="interval-bracket" pathLength="100" d={`M${g.a + 32} 259 V272 H${g.b - 32} V259`} />
+              {!small && <text className="interval-status" x={g.m} y="142">charges flipped, numbers unchanged</text>}
             </>}
           </g>
 
-          <rect className="diagram-tensor endpoint-tensor" x="224" y="173" width="64" height="64" rx="3" />
-          <rect className="diagram-tensor middle" x="488" y="173" width="64" height="64" rx="3" />
-          <rect className="diagram-tensor endpoint-tensor" x="752" y="173" width="64" height="64" rx="3" />
-          <text className="tensor-copy" x="256" y="212">A<tspan baselineShift="super" fontSize="13">[i]</tspan></text>
-          <text className="tensor-copy dots" x="520" y="210">⋯</text>
-          <text className="tensor-copy" x="784" y="212">A<tspan baselineShift="super" fontSize="13">[j]</tspan></text>
+          <rect className="diagram-tensor endpoint-tensor" x={g.a - 32} y="173" width="64" height="64" rx="3" />
+          <rect className="diagram-tensor middle" x={g.m - 32} y="173" width="64" height="64" rx="3" />
+          <rect className="diagram-tensor endpoint-tensor" x={g.b - 32} y="173" width="64" height="64" rx="3" />
+          <text className="tensor-copy" x={g.a} y="212">A<tspan baselineShift="super" fontSize="14">[i]</tspan></text>
+          <text className="tensor-copy dots" x={g.m} y="210">⋯</text>
+          <text className="tensor-copy" x={g.b} y="212">A<tspan baselineShift="super" fontSize="14">[j]</tspan></text>
 
           <g className="endpoint-maps">
-            <circle className="endpoint-node" cx="256" cy="66" r="31" />
-            <circle className="endpoint-node" cx="784" cy="66" r="31" />
-            <text className="endpoint-copy" x="256" y="73">ℓₐ</text>
-            <text className="endpoint-copy" x="784" y="73">ℓᵦ</text>
-            <path className="endpoint-flow" markerEnd="url(#charge-arrow)" d="M256 99 L256 164" />
-            <path className="endpoint-flow" markerEnd="url(#charge-arrow)" d="M784 99 L784 164" />
+            <circle className="endpoint-node" cx={g.a} cy="66" r="31" />
+            <circle className="endpoint-node" cx={g.b} cy="66" r="31" />
+            <text className="endpoint-copy" x={g.a} y="73">ℓ<tspan baselineShift="sub" fontSize="14">a</tspan></text>
+            <text className="endpoint-copy" x={g.b} y="73">ℓ<tspan baselineShift="sub" fontSize="14">b</tspan></text>
+            <path className="endpoint-flow" markerEnd="url(#charge-arrow)" d={`M${g.a} 99 V164`} />
+            <path className="endpoint-flow" markerEnd="url(#charge-arrow)" d={`M${g.b} 99 V164`} />
           </g>
           <g className="prefix-signs">
-            <text className="sign-copy" x="274" y="134">(−1)<tspan baselineShift="super" fontSize="12">Qᵢ₋₁</tspan></text>
-            <text className="sign-copy" x="801" y="134">(−1)<tspan baselineShift="super" fontSize="12">Qⱼ₋₁</tspan></text>
-            <text className="prefix-note" x="520" y="114">signs from the old charges</text>
+            <text className="sign-copy" x={g.a + 20} y="134">(−1)<tspan baselineShift="super" fontSize="13">Q</tspan><tspan baselineShift="super" fontSize="10">i−1</tspan></text>
+            <text className="sign-copy" x={signB + 7} y="134">(−1)<tspan baselineShift="super" fontSize="13">Q</tspan><tspan baselineShift="super" fontSize="10">j−1</tspan></text>
+            {!small && step !== 2 && <text className="prefix-note" x={g.m} y="132">signs from the old charges</text>}
           </g>
-          <path className="physical-leg" d="M256 237 C254 262 259 279 256 302" />
-          <path className="physical-leg" d="M520 237 C524 260 516 281 520 302" />
-          <path className="physical-leg" d="M784 237 C780 261 788 281 784 302" />
-          <text className="physical-copy" x="256" y="326">sᵢ</text>
-          <text className="physical-copy" x="520" y="326">sₖ</text>
-          <text className="physical-copy" x="784" y="326">sⱼ</text>
+          {[g.a, g.m, g.b].map((x, index) => (
+            <g key={x}>
+              <path className="physical-leg" d={`M${x} 237V302`} />
+              <text className="physical-copy" x={x} y="327">s<tspan baselineShift="sub" fontSize="12">{'ikj'[index]}</tspan></text>
+            </g>
+          ))}
         </svg>
       </div>
       <figcaption id="charge-flow-panel" aria-live="polite" aria-atomic="true">

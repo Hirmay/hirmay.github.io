@@ -3,11 +3,13 @@
 import { useState } from 'react';
 import { LinePlot, PlotLegend } from './line-plot';
 import { qocData } from './data';
+import { basisData } from './basis-data';
 
 const cases = {
-  sin8: { label: 'Sinusoidal · N = 16', note: <>h<sub>w</sub> = 0.1, L<sub>x</sub> = 2</>, color: '#9e9ac8' },
-  sin32: { label: 'Sinusoidal · N = 64', note: <>h<sub>w</sub> = 0.1, L<sub>x</sub> = 2</>, color: '#6a51a3' },
-  leg20: { label: 'Legendre · N = 20', note: <>h<sub>w</sub> = 0.5, L<sub>x</sub> = 1</>, color: '#3157d5' },
+  s8: { label: 'Sinusoidal, N = 8', note: <>h<sub>w</sub> = 0.1, L<sub>x</sub> = 2</>, color: '#2b4ca6' },
+  s16: { label: 'Sinusoidal, N = 16', note: <>h<sub>w</sub> = 0.1, L<sub>x</sub> = 2</>, color: '#2b4ca6' },
+  s32: { label: 'Sinusoidal, N = 32', note: <>h<sub>w</sub> = 0.1, L<sub>x</sub> = 2</>, color: '#2b4ca6' },
+  l20: { label: 'Legendre, N = 20', note: <>h<sub>w</sub> = 0.5, L<sub>x</sub> = 1</>, color: '#2b4ca6' },
 } as const;
 type CaseKey = keyof typeof cases;
 
@@ -24,9 +26,9 @@ function formatError(err: number) {
 }
 
 export function BasisComparison() {
-  const [active, setActive] = useState<CaseKey>('sin8');
-  const data = qocData.ex3;
-  const run = data[active];
+  const [active, setActive] = useState<CaseKey>('s16');
+  const data = basisData;
+  const run = data.runs[active];
   const c = cases[active];
   const legend = [
     { label: <>{c.label} ({c.note})</>, color: c.color },
@@ -36,7 +38,7 @@ export function BasisComparison() {
   return (
     <figure className="qoc-card">
       <div className="qoc-card-heading">
-        <span>Example 3 · basis choice</span>
+        <span>Example 3, basis choice</span>
         <small>ẋ = −2x + u/2, &nbsp;J = 5 x(1)² + ½ ∫ u² dt, &nbsp;x(0) = 1</small>
       </div>
       <div className="qoc-controls">
@@ -48,9 +50,9 @@ export function BasisComparison() {
           ))}
         </div>
         <div className="qoc-readout">
-          <span>PI error</span>
+          <span>Published PI error</span>
           <strong>{formatError(run.err)}</strong>
-          <small>PI {run.PI.toFixed(6)} vs {data.analytic.PI.toFixed(6)}</small>
+          <small>optimum {data.best.toFixed(6)}</small>
         </div>
       </div>
       <div className="qoc-plot-pair">
@@ -60,10 +62,10 @@ export function BasisComparison() {
             title={`Control for Example 3 with ${c.label}`}
             xLabel="t"
             yLabel="u(t)"
-            yDomain={[-0.45, 0]}
+            yDomain={[-0.45, 0.02]}
             animateKey={active}
             series={[
-              { label: 'analytic', x: data.t, y: data.analytic.u, color: EXACT, dash: '6 5', width: 1.6 },
+              { label: 'analytic', x: data.t, y: data.exact.u, color: EXACT, dash: '6 5', width: 1.6 },
               { label: active, x: data.t, y: run.u, color: c.color, width: 2.6 },
             ]}
           />
@@ -77,7 +79,7 @@ export function BasisComparison() {
             yDomain={[0, 1.05]}
             animateKey={active}
             series={[
-              { label: 'analytic', x: data.t, y: data.analytic.x, color: EXACT, dash: '6 5', width: 1.6 },
+              { label: 'analytic', x: data.t, y: data.exact.x, color: EXACT, dash: '6 5', width: 1.6 },
               { label: active, x: data.t, y: run.x, color: c.color, width: 2.6 },
             ]}
           />
@@ -85,7 +87,7 @@ export function BasisComparison() {
       </div>
       <PlotLegend series={legend} />
       <figcaption>
-        Curves recomputed from the paper’s formulation. With sinusoidal functions the control oscillates, akin
+        Curves recomputed from the paper’s formulation; the errors are the published ones. With sinusoidal functions the control oscillates, akin
         to the Gibbs phenomenon; Legendre polynomials remove the oscillation with fewer functions.
       </figcaption>
     </figure>
@@ -95,13 +97,13 @@ export function BasisComparison() {
 export function NonlinearComparison() {
   const d = qocData.ex4;
   const legend = [
-    { label: <>Wave-function solution · N = 32, h<sub>w</sub> = 0.1</>, color: '#3157d5' },
+    { label: <>Wave-function solution, N = 32, h<sub>w</sub> = 0.1</>, color: '#2b4ca6' },
     { label: 'Pontryagin boundary-value solution', color: EXACT, dash: '6 5' },
   ];
   return (
     <figure className="qoc-card">
       <div className="qoc-card-heading">
-        <span>Example 4 · nonlinear dynamics</span>
+        <span>Example 4, nonlinear dynamics</span>
         <small>ẋ = −x³ + u, &nbsp;J = ½ x(2)² + ½ ∫ (x² + u²) dt, &nbsp;x(0) = ½</small>
       </div>
       <div className="qoc-plot-pair">
@@ -113,7 +115,7 @@ export function NonlinearComparison() {
             yLabel="x(t)"
             series={[
               { label: 'bvp', x: d.t, y: d.pontryagin.x, color: EXACT, dash: '6 5', width: 1.6 },
-              { label: 'wave', x: d.t, y: d.quantum.x, color: '#3157d5', width: 2.6 },
+              { label: 'wave', x: d.t, y: d.quantum.x, color: '#2b4ca6', width: 2.6 },
             ]}
           />
         </div>
@@ -125,7 +127,7 @@ export function NonlinearComparison() {
             yLabel="u(t)"
             series={[
               { label: 'bvp', x: d.t, y: d.pontryagin.u, color: EXACT, dash: '6 5', width: 1.6 },
-              { label: 'wave', x: d.t, y: d.quantum.u, color: '#3157d5', width: 2.6 },
+              { label: 'wave', x: d.t, y: d.quantum.u, color: '#2b4ca6', width: 2.6 },
             ]}
           />
         </div>

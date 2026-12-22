@@ -92,7 +92,7 @@ export function PlotLegend({ series }: { series: { label: React.ReactNode; color
       {series.map((s, i) => (
         <span key={i}>
           <svg width="28" height="10" aria-hidden="true"><line x1="1" x2="27" y1="5" y2="5" stroke={s.color} strokeWidth="2.4" strokeDasharray={s.dash} /></svg>
-          {s.label}
+          <span>{s.label}</span>
         </span>
       ))}
     </div>
