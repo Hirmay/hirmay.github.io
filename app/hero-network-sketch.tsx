@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { reducedMotion } from './scroll';
 
 const bonds = [
   { label: 'the left boundary bond', points: [16, 68, 28, 64, 38, 63, 53, 66], position: 0, vertical: false },
@@ -28,6 +29,27 @@ export function HeroNetworkSketch() {
   const frame = useRef<number | null>(null);
 
   useEffect(() => () => { if (frame.current !== null) cancelAnimationFrame(frame.current); }, []);
+
+  // A ripple on arrival, and one whenever scrolling starts: from the left going down, from the right going up.
+  useEffect(() => {
+    let last = window.scrollY;
+    let rest = 0;
+    const hello = window.setTimeout(() => nudge(0, true), 900);
+    const onScroll = () => {
+      const down = window.scrollY > last;
+      last = window.scrollY;
+      const now = performance.now();
+      if (now < rest || last > window.innerHeight) return;
+      rest = now + 1400;
+      nudge(down ? 0 : 3, true);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.clearTimeout(hello);
+      window.removeEventListener('scroll', onScroll);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function tick(now: number) {
     const next = still();
@@ -64,7 +86,7 @@ export function HeroNetworkSketch() {
   }
 
   function nudge(index: number, propagate: boolean) {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (reducedMotion()) return;
     const kick = { index, start: performance.now() };
     if (propagate) motion.current.wave = kick;
     else motion.current.hover = kick;

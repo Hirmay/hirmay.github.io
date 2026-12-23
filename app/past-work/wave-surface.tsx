@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pause, Play } from 'lucide-react';
+import { travel, useScrollTrack } from '../scroll';
 import { ex2Surface, qocData } from './data';
 import { psi, solveExample1 } from './solver';
 
@@ -81,6 +82,9 @@ export function WaveSurface() {
   const surface = surfaces[view];
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [playing, setPlaying] = useState(true);
+  const [seen, setSeen] = useState(false);
+  const [, setTurn] = useState(0);
+  const dragged = useRef(false);
   const [time, setTime] = useState(0.35);
   const angle = useRef({ az: -0.32, el: 0.62, drag: null as null | { x: number; y: number; az: number; el: number } });
   const reduced = useRef(false);
@@ -94,11 +98,24 @@ export function WaveSurface() {
     if (!canvas) return;
     const observer = new ResizeObserver(() => setSize(canvas.clientWidth));
     observer.observe(canvas);
-    return () => observer.disconnect();
+    // The sweep rests while the surface is off screen.
+    const watch = new IntersectionObserver(([entry]) => setSeen(entry.isIntersecting));
+    watch.observe(canvas);
+    return () => {
+      observer.disconnect();
+      watch.disconnect();
+    };
   }, []);
 
+  // Scrolling past turns the surface, until somebody turns it by hand.
+  useScrollTrack(canvasRef, (box, height) => travel(box.top, height, -box.height), (p) => {
+    if (dragged.current) return;
+    angle.current.az = -0.95 + 1.1 * p;
+    setTurn(p);
+  }, { keep: false });
+
   useEffect(() => {
-    if (!playing) return;
+    if (!playing || !seen) return;
     let frame = 0;
     let last = performance.now();
     const tick = (now: number) => {
@@ -109,7 +126,7 @@ export function WaveSurface() {
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [playing]);
+  }, [playing, seen]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -224,6 +241,7 @@ export function WaveSurface() {
 
   function onPointerDown(e: React.PointerEvent<HTMLCanvasElement>) {
     e.currentTarget.setPointerCapture(e.pointerId);
+    dragged.current = true;
     angle.current.drag = { x: e.clientX, y: e.clientY, az: angle.current.az, el: angle.current.el };
   }
   function onPointerMove(e: React.PointerEvent<HTMLCanvasElement>) {

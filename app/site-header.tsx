@@ -1,4 +1,5 @@
 import { ProfileLinks } from './profile-links';
+import { ScrollChain } from './scroll-chain';
 
 const items = [
   { id: 'research', label: 'Research' },
@@ -13,7 +14,7 @@ export function SiteHeader({ home = '', current }: { home?: string; current?: st
     <header className="site-header">
       <div className="site-header-inner">
         <a className="wordmark" href={home || '#top'} aria-label="Hirmay Sandesara, home">
-          HS<span>.</span>
+          H<i><b>irmay&nbsp;</b></i>S<i><b>andesara</b></i><span>.</span>
         </a>
         <nav aria-label="Primary navigation">
           {items.map(({ id, label }) => (
@@ -22,6 +23,7 @@ export function SiteHeader({ home = '', current }: { home?: string; current?: st
         </nav>
         <ProfileLinks />
       </div>
+      <ScrollChain />
     </header>
   );
 }

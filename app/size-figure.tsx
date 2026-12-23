@@ -1,6 +1,7 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import { travel, useScrollTrack } from './scroll';
 import { sizes } from './thermal-data';
 import { useWidth } from './use-width';
 
@@ -119,6 +120,13 @@ function ErrorBySize({ pick, onPick }: PlotProps) {
 
 export function SizeFigure() {
   const [pick, setPick] = useState(sizes.length - 1);
+  const [touched, setTouched] = useState(false);
+  const drawing = useRef<SVGSVGElement>(null);
+  const choose = (i: number) => { setTouched(true); setPick(i); };
+  // The hexagon grows from 37 to 1027 sites as it comes up, unless a size has been chosen.
+  useScrollTrack(drawing, (box, height) => travel(box.top + box.height / 2, 0.95 * height, 0.5 * height), (p) => {
+    if (!touched) setPick(Math.min(sizes.length - 1, Math.floor(p * sizes.length)));
+  }, { deps: [touched] });
   const lattice = useRings();
   const s = sizes[pick];
   const errors = Object.keys(shades).map((b) => s.err[b]);
@@ -133,20 +141,20 @@ export function SizeFigure() {
           </p>
           <div className="segmented" role="group" aria-label="Number of sites">
             <span>Sites</span>
-            <div>{sizes.map((o, i) => <button key={o.n} type="button" aria-pressed={i === pick} onClick={() => setPick(i)}>{o.n}</button>)}</div>
+            <div>{sizes.map((o, i) => <button key={o.n} type="button" aria-pressed={i === pick} onClick={() => choose(i)}>{o.n}</button>)}</div>
           </div>
-          <p className="size-readout" aria-live="polite">
+          <p className="size-readout" aria-live={touched ? 'polite' : 'off'}>
             <strong className="mine-ink">{s.n} sites</strong> need {s.peak.toFixed(2)} GiB, and the energy is {percent(Math.min(...errors))} to {percent(Math.max(...errors))} %
             off at the three temperatures shown.
           </p>
         </div>
-        <svg className="size-lattice" viewBox="-186 -162 372 324" role="img" aria-label={`Triangular hexagon of ${s.n} sites, drawn inside the one of 1027 sites`}>
+        <svg ref={drawing} className="size-lattice" viewBox="-186 -162 372 324" role="img" aria-label={`Triangular hexagon of ${s.n} sites, drawn inside the one of 1027 sites`}>
           {lattice.map((d, r) => <path key={r} d={d} className={r <= rings[s.n] ? 'on' : undefined} style={{ transitionDelay: `${r * 22}ms` }} />)}
         </svg>
       </div>
       <div className="explorer-plots">
-        <MemoryBySize pick={pick} onPick={setPick} />
-        <ErrorBySize pick={pick} onPick={setPick} />
+        <MemoryBySize pick={pick} onPick={choose} />
+        <ErrorBySize pick={pick} onPick={choose} />
       </div>
       <figcaption>
         Measured runs from <a href="https://arxiv.org/abs/2612.23522">our paper</a>: the Hubbard model at U = 8 on triangular hexagons, bond

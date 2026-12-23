@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { reducedMotion } from './scroll';
 import { useWidth } from './use-width';
 import { Pause, Play, RotateCcw } from 'lucide-react';
 
@@ -26,6 +27,7 @@ export function ChargeFlowDiagram() {
   const [playhead, setPlayhead] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [sequence, setSequence] = useState(0);
+  const [touched, setTouched] = useState(false);
   const [ref, width] = useWidth<HTMLDivElement>(1040);
   const small = width < 640;
   // Centres of the two endpoints and of the middle tensor, and the ends of the chain.
@@ -47,11 +49,24 @@ export function ChargeFlowDiagram() {
     return () => window.clearInterval(timer);
   }, [playing]);
 
+  // Plays once by itself when most of the drawing is in view. The button pauses it.
+  useEffect(() => {
+    if (touched || reducedMotion() || !ref.current) return;
+    const watch = new IntersectionObserver(([seen]) => {
+      if (!seen.isIntersecting) return;
+      watch.disconnect();
+      setPlaying(true);
+    }, { threshold: 0.7 });
+    watch.observe(ref.current);
+    return () => watch.disconnect();
+  }, [ref, touched]);
+
   useEffect(() => {
     if (completed) setPlaying(false);
   }, [completed]);
 
   function togglePlayback() {
+    setTouched(true);
     if (playing) {
       setPlaying(false);
       return;
@@ -62,6 +77,7 @@ export function ChargeFlowDiagram() {
   }
 
   function selectStep(index: number) {
+    setTouched(true);
     setPlaying(false);
     setPlayhead(index);
     setSequence(sequence + 1);
@@ -166,7 +182,7 @@ export function ChargeFlowDiagram() {
           ))}
         </svg>
       </div>
-      <figcaption id="charge-flow-panel" aria-live="polite" aria-atomic="true">
+      <figcaption id="charge-flow-panel" aria-live={touched ? 'polite' : 'off'} aria-atomic="true">
         <span className="stage-caption" key={step}><strong>{updateSteps[step].title}</strong> {updateSteps[step].description}</span>
       </figcaption>
     </figure>

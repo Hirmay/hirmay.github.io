@@ -1,9 +1,9 @@
 import { ArrowDown, ArrowUpRight, Mail } from 'lucide-react';
+import { BlockMps } from './block-mps';
 import { ChargeFlowDiagram } from './tensor-diagrams';
 import { EdgeNetworks } from './edge-networks';
 import { HeroNetworkSketch } from './hero-network-sketch';
 import { HeroRidges } from './past-work/hero-ridges';
-import { LatticeHop } from './lattice-hop';
 import { SiteFooter } from './site-footer';
 import { SiteHeader } from './site-header';
 import { SizeFigure } from './size-figure';
@@ -180,11 +180,12 @@ export default function Home() {
               </p>
               <p>
                 Each bond of our MPS carries one extra bit: the parity of everything to its left. The sign of a hop can
-                then be read next to its two ends.
+                then be read next to its two ends. The same bit makes every tensor sparse: only the blocks that respect
+                it are stored, which is half of them.
               </p>
             </div>
           </div>
-          <LatticeHop />
+          <BlockMps />
           <div className="method-card">
             <div className="method-copy">
               <div>

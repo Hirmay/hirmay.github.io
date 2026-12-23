@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { thermal, type Run } from './thermal-data';
+import { travel, useScrollTrack } from './scroll';
 import { useWidth } from './use-width';
 
 const MINE = '#2b4ca6';
@@ -36,6 +37,29 @@ function EnergyPlot({ beta, cut, chi }: { beta: number; cut: number; chi: number
   const list = thermal.julia[cut];
   const mps = thermal.mps[chi];
   const stop = list.p[list.p.length - 1];
+  const clip = useRef<SVGRectElement>(null);
+  const front = useRef<SVGGElement>(null);
+
+  // Scrolling the plot into view cools both runs from β = 0 to 2. The thin lines behind show all runs at any time.
+  useScrollTrack(ref, (box, height) => travel(box.top + box.height / 2, 0.98 * height, 0.56 * height), (p) => {
+    const b = 2 * p;
+    const energyAt = (run: Run) => {
+      const points = [[0, 0], ...run.p];
+      const k = points.findIndex((q) => q[0] >= b);
+      if (k < 1) return k ? points[points.length - 1] : points[0];
+      const t = (b - points[k - 1][0]) / (points[k][0] - points[k - 1][0]);
+      return [b, points[k - 1][1] + t * (points[k][1] - points[k - 1][1])];
+    };
+    clip.current?.setAttribute('width', String(p === 1 ? W : x(b)));
+    const g = front.current;
+    if (!g) return;
+    g.style.opacity = p > 0 && p < 1 ? '1' : '0';
+    g.children[0].setAttribute('transform', `translate(${x(b).toFixed(1)} 0)`);
+    g.children[0].children[1].textContent = `β = ${b.toFixed(2)}`;
+    [list, mps].forEach((run, i) => { const [u, e] = energyAt(run); g.children[i + 1].setAttribute('transform', `translate(${x(u).toFixed(1)} ${y(e).toFixed(1)})`); });
+    ref.current?.querySelectorAll<SVGElement>('[data-from]').forEach((name) => { name.style.opacity = b >= Number(name.dataset.from) - 0.001 ? '1' : '0'; });
+  }, { deps: [W, cut, chi] });
+
   return (
     <div ref={ref} className="plot">
       <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Energy per site against inverse temperature. The matrix product state follows the reference points; the Rudolph et al. runs drift away or stop early.">
@@ -52,13 +76,21 @@ function EnergyPlot({ beta, cut, chi }: { beta: number; cut: number; chi: number
         <rect className="plot-marker" x={x(beta) - 9} y={f.top} width={18} height={f.bottom - f.top} />
         {Object.entries(thermal.julia).map(([k, run]) => <path key={k} className="plot-faint" d={line(run)} stroke={THEIRS} />)}
         {Object.entries(thermal.mps).map(([k, run]) => <path key={k} className="plot-faint" d={line(run)} stroke={MINE} />)}
-        <path className="plot-line" d={line(list)} stroke={THEIRS} />
-        <path className="plot-line" d={line(mps)} stroke={MINE} />
-        {!list.done && <path className="plot-line" d={`M${x(stop[0])} ${y(stop[1]) - 8}v16`} stroke={THEIRS} />}
-        <text className="plot-name" x={stop[0] > 1.1 ? f.right : x(stop[0]) + 9} y={stop[0] > 1.1 ? y(stop[1]) - 13 : y(stop[1]) + 5} textAnchor={stop[0] > 1.1 ? 'end' : 'start'} fill={THEIRS}>Rudolph et al.{list.done ? '' : ', stopped'}</text>
-        <text className="plot-name" x={f.right} y={y(mps.p[49][1]) + 23} textAnchor="end" fill={MINE}>our MPS</text>
+        <clipPath id="cooled"><rect ref={clip} x={0} y={0} width={W} height={H} /></clipPath>
+        <g clipPath="url(#cooled)">
+          <path className="plot-line" d={line(list)} stroke={THEIRS} />
+          <path className="plot-line" d={line(mps)} stroke={MINE} />
+        </g>
+        {!list.done && <path className="plot-line cooled" data-from={stop[0]} d={`M${x(stop[0])} ${y(stop[1]) - 8}v16`} stroke={THEIRS} />}
+        <text className="plot-name cooled" data-from={stop[0]} x={stop[0] > 1.1 ? f.right : x(stop[0]) + 9} y={stop[0] > 1.1 ? y(stop[1]) - 13 : y(stop[1]) + 5} textAnchor={stop[0] > 1.1 ? 'end' : 'start'} fill={THEIRS}>Rudolph et al.{list.done ? '' : ', stopped'}</text>
+        <text className="plot-name cooled" data-from={2} x={f.right} y={y(mps.p[49][1]) + 23} textAnchor="end" fill={MINE}>our MPS</text>
         {Object.entries(thermal.nlce).map(([b, e]) => <path key={b} className="plot-cross" d={`M${x(Number(b)) - 6} ${y(e) - 6}l12 12m0 -12l-12 12`} />)}
         <text className="plot-label" x={x(0.8)} y={y(thermal.nlce['0.8']) + 24} textAnchor="middle">reference ×</text>
+        <g ref={front} className="plot-front" aria-hidden="true">
+          <g><line y1={f.top} y2={f.bottom} /><text className="plot-label" x={8} y={f.top + 12} /></g>
+          <circle r={6} fill={THEIRS} />
+          <circle r={6} fill={MINE} />
+        </g>
       </svg>
     </div>
   );
@@ -221,7 +253,7 @@ export function ThermalExplorer() {
       <p className="explorer-verdict" aria-live="polite">
         At β = {beta} the Rudolph et al. run keeps <strong className="list-ink">{count(list[2])} strings</strong> and misses the reference
         by {pretty(miss(beta, list[1]))}. Our MPS with bond dimension {pair.chi} stores <strong className="mine-ink">{count(mps[2])} numbers</strong> and
-        misses it by {pretty(miss(beta, mps[1]))}. That is <mark className="text-highlight">{closer(pair.f)} times closer</mark>.
+        misses it by {pretty(miss(beta, mps[1]))}. That is <mark key={`${beta}-${cut}`} className="text-highlight">{closer(pair.f)} times closer</mark>.
       </p>
       <div className="explorer-plots">
         <EnergyPlot beta={beta} cut={cut} chi={pair.chi} />
