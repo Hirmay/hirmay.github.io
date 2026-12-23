@@ -71,8 +71,8 @@ const projects = [
   {
     when: 'MIT iQuHACK, IonQ Challenge, 2026',
     prize: 'Second prize',
-    title: 'Distilling entanglement on a tight budget',
-    text: 'I led a team of four. Our heuristic parity-check protocol worked with a minimal, single-Bell-pair budget, claimed network links at a fidelity of at least 0.9 and scored 89.',
+    title: 'Entanglement distillation with a minimal Bell-pair budget',
+    text: 'I led a team of four. Our heuristic parity-check protocol used a single-Bell-pair budget, claimed links at a fidelity of at least 0.9 and scored 89.',
     links: [['Code and report', 'https://github.com/Hirmay/iQuHack-IonQ-Challenge---2nd-Prize']],
   },
   {
@@ -86,7 +86,7 @@ const projects = [
     when: 'Classiq QRISE Challenge, 2024',
     prize: 'Winner',
     title: 'Coupled oscillators on a quantum computer',
-    text: 'We derived the Hamiltonian and built state preparation and simulation on Classiq’s platform, trading circuit depth against fidelity.',
+    text: 'We derived the Hamiltonian and built state preparation and simulation on Classiq’s platform, and compared circuit depth with fidelity.',
     links: [['Code', 'https://github.com/Hirmay/QRise/tree/main']],
   },
   {
@@ -121,15 +121,15 @@ export default function Home() {
               Sandesara<span>.</span>
             </h1>
             <p className="intro">
-              I develop numerical methods for quantum many-body systems. My latest paper compresses the operators of
-              interacting fermions into matrix product states and <mark className="text-highlight">reads their minus signs from the bonds</mark>.
+              I develop numerical methods for quantum many-body systems. My current work focuses on{' '}
+              <mark className="text-highlight">tensor-network representations for fermionic dynamics</mark> and thermal states.
             </p>
             <p className="phd-status">
-              <strong>I’m looking for a PhD position starting in <span className="phd-start">Fall 2027.</span></strong>
+              <strong>I’m looking for PhD positions starting in <span className="phd-start">Fall 2027.</span></strong>
             </p>
             <div className="hero-actions">
               <a className="primary-action" href="#research">
-                See the main result <ArrowDown size={17} aria-hidden="true" />
+                Read about my research <ArrowDown size={17} aria-hidden="true" />
               </a>
               <a className="text-action" href={paper}>
                 arXiv:2612.23522 <ArrowUpRight size={16} aria-hidden="true" />
@@ -150,18 +150,17 @@ export default function Home() {
         </section>
 
         <section className="result-section" id="research">
-          <p className="section-kicker">Main result of my master’s thesis</p>
+          <p className="section-kicker">Master’s thesis</p>
           <div className="section-grid">
-            <h2>6 to 16 times closer to the reference, for the same storage.</h2>
+            <h2>6 to 16 times smaller energy error at the same storage</h2>
             <div>
               <p>
-                Electrons that hop between sites and repel each other are hard to simulate. Majorana propagation writes
-                their thermal state as a sum of operator strings and keeps the strings whose coefficients are large enough.
-                As the system cools, their number outgrows the computer.
+                Majorana propagation expands a thermal state in operator strings and drops the small coefficients. Most of the
+                runs below reach the memory limit before β = 2.
               </p>
               <p>
-                I store the same coefficients as a matrix product state (MPS). Below it is compared with the code used by
-                Rudolph et al., which we ran on the same 19 sites. The MPS shown never stores more numbers.
+                I store the coefficients as a matrix product state (MPS) instead. The plots compare it with our runs of the code
+                used by Rudolph et al. on the same 19 sites.
               </p>
             </div>
           </div>
@@ -169,19 +168,17 @@ export default function Home() {
         </section>
 
         <section className="research-section" id="method">
-          <p className="section-kicker">How it works</p>
+          <p className="section-kicker">Method</p>
           <div className="section-grid">
-            <h2>One parity bit per bond replaces the long sign.</h2>
+            <h2>Tracking fermionic parity inside a matrix product state</h2>
             <div>
               <p>
-                Swapping two fermions flips a sign, so a hop between distant sites depends on everything in between. A
-                matrix product state stores the lattice as a chain, row by row, and neighbours in different rows end up
-                far apart.
+                The sign of a hop depends on the parity of everything between its two sites. An MPS orders the lattice as a
+                chain, row by row, so neighbouring sites can end up far apart.
               </p>
               <p>
-                Each bond of our MPS carries one extra bit: the parity of everything to its left. The sign of a hop can
-                then be read next to its two ends. The same bit makes every tensor sparse: only the blocks that respect
-                it are stored, which is half of them.
+                Our MPS has a virtual ℤ₂ charge on each bond, which records the parity to its left. The sign then follows from
+                the charges at the two ends. Blocks that break the charge rule are zero, so only half of each tensor is stored.
               </p>
             </div>
           </div>
@@ -193,8 +190,7 @@ export default function Home() {
                 <p className="equation">q<sub>R</sub> = q<sub>L</sub> ⊕ p(s)</p>
               </div>
               <p>
-                The charge to the right of a tensor is the charge to its left plus the parity of the site, modulo 2. The
-                three steps below apply one long-range term with it.
+                The right charge is the left charge plus the parity of the site, modulo 2.
               </p>
             </div>
             <ChargeFlowDiagram />
@@ -202,10 +198,10 @@ export default function Home() {
           <EdgeNetworks />
           <SizeFigure />
           <div className="findings">
-            <h3>Where it stops</h3>
+            <h3>Limits</h3>
             <p>
-              Growing bonds are the bottleneck. In real time, each further unit of time costs four to eight times the one
-              before. When few strings branch, as at short real times, keeping the strings one by one is faster.
+              The bond dimension is the bottleneck. In real-time evolution, each unit of time costs four to eight times as much
+              as the one before. At short real times few strings branch, and storing them one by one is faster.
             </p>
           </div>
         </section>
@@ -230,15 +226,14 @@ export default function Home() {
           <p className="section-kicker">Past work</p>
           <div className="story">
             <div>
-              <h2>Steering a system by solving a wave equation.</h2>
+              <h2>Optimal control with a wave equation</h2>
               <p>
-                Before tensor networks, I worked on optimal control at Ahmedabad University: how to steer a system at the
-                least cost. For a class of nonlinear problems, we showed that the answer follows from a linear
-                Schrödinger-type equation, solved backward from the final cost. The best control is then the slope of
-                ln Ψ at the current state.
+                Before tensor networks, I worked on optimal control at Ahmedabad University. For a
+                class of nonlinear problems, we showed that the solution follows from a linear Schrödinger-type equation, solved
+                backward from the final cost. The optimal control is proportional to the slope of ln Ψ at the current state.
               </p>
               <div className="hero-actions">
-                <a className="primary-action" href="/past-work">Read the interactive story</a>
+                <a className="primary-action" href="/past-work">Read the story</a>
                 <a className="text-action" href="https://doi.org/10.1007/s11128-025-04710-z">Published paper <ArrowUpRight size={16} aria-hidden="true" /></a>
               </div>
             </div>
@@ -276,13 +271,12 @@ export default function Home() {
         <section className="background-section" id="background">
           <div className="section-grid">
             <div>
-              <h2>When do the ranks stay small, and what does accuracy cost?</h2>
+              <h2>Research interests</h2>
               <p>
-                Those are the questions I want to work on. I am most interested in tensor networks for fermions, thermal
-                states and strongly interacting systems, and I care as much about where a representation fails as where it
-                works.
+                Tensor-network methods for fermionic dynamics, thermal states and strongly interacting systems. I want to
+                understand when the ranks stay manageable, what accuracy costs, and where the representation begins to fail.
               </p>
-              <p>If you have a PhD position, or want to talk about any of this, please write to me.</p>
+              <p>I would be glad to hear about PhD opportunities and to talk about research.</p>
               <a className="contact-email" href={email}>hirmaysandesara<wbr />@gmail.com</a>
             </div>
             <dl className="timeline">

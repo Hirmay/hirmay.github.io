@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent, PointerEvent } from 'react';
-import { ArrowRight } from 'lucide-react';
 import { mps } from './mps-data';
 import { charges, energy, entry, expectation, N, parity, parse, weight, type State } from './mps-reader';
 import { useScrollTrack, travel, clamp } from './scroll';
@@ -20,8 +19,8 @@ type Pick = { labels: number[]; tensor: number };
 const string = (...entries: [number, number][]) => entries.reduce((labels, [k, s]) => { labels[k] = s; return labels; }, Array<number>(N).fill(0));
 const hop = (i: number, j: number, spin: number): Pick => ({ labels: string([2 * i + spin, 1], [2 * j + spin, 2]), tensor: 2 * j + spin });
 const presets: [string, Pick][] = [
-  ['Hop to the next row', hop(5, 10, 0)],
-  ['Hop along a row', hop(8, 9, 0)],
+  ['Between rows', hop(5, 10, 0)],
+  ['Within a row', hop(8, 9, 0)],
   ['One site', { labels: string([18, 3], [19, 3]), tensor: 18 }],
 ];
 const first = presets[0][1];
@@ -39,13 +38,13 @@ function Meaning({ labels }: { labels: number[] }) {
   const at = labels.flatMap((s, k) => (s ? [k] : []));
   const [a, b] = at;
   const w = weight(labels);
-  if (!w) return <>The identity. Its coefficient sets the scale, so this is 1 by definition, and the path never leaves the white lane.</>;
-  if (w % 2) return <>An odd number of Majoranas. The path ends on gold, where the state has no block at all: the parity of the state makes this exactly zero.</>;
-  if (at.length === 2 && a % 2 === 0 && b === a + 1 && w === 4) return <>Site {a / 2}, both spins. This is −4⟨(n<sub>↑</sub> − ½)(n<sub>↓</sub> − ½)⟩, which would be 1 if the site always held exactly one electron. Both labels are even, so the path stays white.</>;
+  if (!w) return <>The identity, 1 by normalisation.</>;
+  if (w % 2) return <>Odd parity, so exactly zero.</>;
+  if (at.length === 2 && a % 2 === 0 && b === a + 1 && w === 4) return <>−4⟨(n<sub>↑</sub> − ½)(n<sub>↓</sub> − ½)⟩ on site {a / 2}. It is 1 for exactly one electron.</>;
   if (w === 2 && at.length === 2 && a % 2 === b % 2 && mps.edges.some(([i, j]) => 2 * i + (a % 2) === a && 2 * j + (a % 2) === b)) {
-    return <>Half of a hop between neighbouring sites {(a - (a % 2)) / 2} and {(b - (b % 2)) / 2}, spin {spin(a)}. The first Majorana opens it and the path turns gold; {b - a} tensors later the second one closes it.</>;
+    return <>Half of the hop between sites {(a - (a % 2)) / 2} and {(b - (b % 2)) / 2}, spin {spin(a)}.</>;
   }
-  return <>{w} Majoranas on {at.length} {at.length === 1 ? 'tensor' : 'tensors'}. The path changes lane at every odd label, and each tensor needs only the block it passes through.</>;
+  return <>{w} Majoranas on {at.length} {at.length === 1 ? 'tensor' : 'tensors'}.</>;
 }
 
 /** The two charge sectors of every bond, as wide as they are, and the path of the chosen string through them. */
@@ -218,23 +217,20 @@ export function BlockMps() {
 
   const site = Math.floor(tensor / 2);
   const [l, r] = [mps.dims[tensor], mps.dims[tensor + 1]];
-  const size = 2 * (l[0] + l[1]) * (r[0] + r[1]);
   return (
     <figure ref={figure} className="block-mps" id="state">
       <div className="block-top">
         <div>
-          <h3>Read a real thermal state</h3>
+          <h3>Read a thermal state</h3>
           <p>
-            This is e<sup>−βH</sup> of 19 Hubbard sites at β = 0.4, computed with the code of the paper and loaded into your browser: 38 tensors
-            with {mps.stored.toLocaleString('en-GB')} numbers, for <span className="keep">4<sup>38</sup> ≈ 8 × 10<sup>22</sup></span> coefficients. Every bond splits into an
-            even sector (white) and an odd one (gold), drawn to scale. Gold means an odd number of Majoranas to the left, such as one hop that is
-            still open. In the middle of the lattice up to {most} of the 32 states are gold.
+            e<sup>−βH</sup> on 19 Hubbard sites at β = 0.4: 4<sup>38</sup> coefficients in {mps.stored.toLocaleString('en-GB')} numbers. White is the even
+            charge sector of a bond, gold the odd one.
           </p>
         </div>
         <div>
           <div className="block-presets" role="group" aria-label="Choose an operator string">
             {presets.map(([text, pick]) => <button key={text} type="button" aria-pressed={pick.labels.every((s, k) => s === labels[k])} onClick={() => choose(pick)}>{text}</button>)}
-            <button type="button" onClick={another}>Another hop <ArrowRight size={15} aria-hidden="true" /></button>
+            <button type="button" onClick={another}>Another hop</button>
           </div>
           <p ref={result} className="block-value" aria-live={touched ? 'polite' : 'off'}>
             <span>⟨{weight(labels) % 4 === 2 && <i>i </i>}{weight(labels) ? labels.map((s, k) => (s ? <Operator key={k} k={k} s={s} /> : null)) : 1}⟩ =</span> <strong>{value === null ? '…' : signed(value)}</strong>
@@ -249,8 +245,9 @@ export function BlockMps() {
         <div>
           <p><strong>Tensor {tensor}: site {site}, spin {spin(tensor)}</strong></p>
           <p>
-            Left bond {l[0]} + {l[1]}, right bond {r[0]} + {r[1]}. It stores {size.toLocaleString('en-GB')} numbers. The {size.toLocaleString('en-GB')} hatched ones would
-            break the charge rule, so they do not exist. The string reads the outlined block. Tap a square to put its operator here, or slide along the chain.
+            Bonds {l[0]} + {l[1]} and {r[0]} + {r[1]}. The string uses the outlined block. Hatched blocks are zero by parity and not stored.
+          </p>
+          <p className="block-hint">Tap a matrix or drag along the chain.
           </p>
         </div>
         <div className="slices">
@@ -260,9 +257,8 @@ export function BlockMps() {
         </div>
       </div>
       <figcaption>
-        Brighter entries carry more of the norm (logarithmic, over four decades). All {mps.terms} strings of H, read this way in your browser, give an energy
-        of {total.toFixed(3).replace('-', '−')} per site; the NLCE reference is {mps.reference.toFixed(3).replace('-', '−')}. This state has bond dimension 32, chosen small enough to send
-        with the page.
+        Brighter entries have more weight (log scale). Values are computed in your browser at χ = 32, where the energy per site
+        is {total.toFixed(3).replace('-', '−')} (NLCE: {mps.reference.toFixed(3).replace('-', '−')}).
       </figcaption>
     </figure>
   );

@@ -136,16 +136,15 @@ export function SizeFigure() {
         <div>
           <h3>1027 sites in 0.22 GiB</h3>
           <p>
-            With bond dimension 32, the thermal MPS cooled 1027 sites to β = 1 using 0.22 GiB at its peak. The energy error
-            at a fixed bond dimension grows as the lattice gets wider, so size is not yet the same as accuracy.
+            Peak memory of a thermal MPS with χ = 32, cooled to β = 1. At fixed bond dimension, the energy error grows with the
+            lattice.
           </p>
           <div className="segmented" role="group" aria-label="Number of sites">
             <span>Sites</span>
             <div>{sizes.map((o, i) => <button key={o.n} type="button" aria-pressed={i === pick} onClick={() => choose(i)}>{o.n}</button>)}</div>
           </div>
           <p className="size-readout" aria-live={touched ? 'polite' : 'off'}>
-            <strong className="mine-ink">{s.n} sites</strong> need {s.peak.toFixed(2)} GiB, and the energy is {percent(Math.min(...errors))} to {percent(Math.max(...errors))} %
-            off at the three temperatures shown.
+            <strong className="mine-ink">{s.n} sites</strong>: {s.peak.toFixed(2)} GiB, energy error {percent(Math.min(...errors))} to {percent(Math.max(...errors))} %.
           </p>
         </div>
         <svg ref={drawing} className="size-lattice" viewBox="-186 -162 372 324" role="img" aria-label={`Triangular hexagon of ${s.n} sites, drawn inside the one of 1027 sites`}>
@@ -157,9 +156,9 @@ export function SizeFigure() {
         <ErrorBySize pick={pick} onPick={choose} />
       </div>
       <figcaption>
-        Measured runs from <a href="https://arxiv.org/abs/2612.23522">our paper</a>: the Hubbard model at U = 8 on triangular hexagons, bond
-        dimension 32, second-order steps of 0.02 down to β = 1, one run per size on one thread. “Whole run” is the peak memory of the
-        process, “MPS alone” the stored state. The reference is an NLCE energy at order 7 on the same hexagon.
+        Data from <a href="https://arxiv.org/abs/2612.23522">our paper</a>: Hubbard model at U = 8 on triangular hexagons, second-order steps of 0.02,
+        one run per size on one thread. Whole run: peak memory of the process. MPS alone: the stored state. Reference: NLCE at order 7 on the
+        same hexagon.
       </figcaption>
     </figure>
   );

@@ -86,7 +86,7 @@ export function ChargeFlowDiagram() {
   return (
     <figure className="charge-diagram" data-step={step} data-playing={playing}>
       <div className="diagram-heading">
-        <span>One long-range term, step by step</span>
+        <span>One long-range Majorana term</span>
       </div>
       <div className="diagram-toolbar">
         <button className="play-update" type="button" onClick={togglePlayback} aria-label={playbackLabel}>

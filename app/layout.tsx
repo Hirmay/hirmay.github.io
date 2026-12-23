@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   metadataBase: new URL('https://hirmay.github.io'),
   title: 'Hirmay Sandesara | Tensor networks for fermions',
   description:
-    'Hirmay Sandesara develops numerical methods for quantum many-body systems: tensor networks for interacting fermions and thermal states. Looking for a PhD position starting in Fall 2027.',
+    'Hirmay Sandesara develops numerical methods for quantum many-body systems: tensor networks for interacting fermions and thermal states. Looking for PhD positions starting in Fall 2027.',
   authors: [{ name: 'Hirmay Sandesara' }],
   icons: { icon: '/favicon.svg' },
   keywords: [

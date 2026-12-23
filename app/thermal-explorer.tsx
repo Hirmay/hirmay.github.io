@@ -121,7 +121,7 @@ function CloserArrow({ from, to, limit, times, small }: { from: number[]; to: nu
       <path className="closer-line" pathLength={1} d={`M${ax} ${top}C${c1} ${c2} ${tip + 2} ${by}`} />
       <path className="closer-head" d={`M${tip + 11} ${by - 7}L${tip} ${by}l11 7`} />
       <text className={`plot-factor${small ? ' small' : ''}`} {...at}>{times}×</text>
-      <text className="plot-label closer-word" x={at.x} y={at.y + 18}>closer</text>
+      <text className="plot-label closer-word" x={at.x} y={at.y + 18}>smaller</text>
     </g>
   );
 }
@@ -146,7 +146,7 @@ function StoragePlot({ beta, cut, onPick }: { beta: number; cut: number; onPick:
   const path = (points: { n: number; e: number }[]) => points.map((p, i) => `${i ? 'L' : 'M'}${x(p.n).toFixed(1)} ${y(p.e).toFixed(1)}`).join('');
   return (
     <div ref={ref} className="plot">
-      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="group" aria-label={`Energy error against stored numbers at beta ${beta}. At matched storage the matrix product state is ${closer(pair.f)} times closer.`}>
+      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="group" aria-label={`Energy error against stored numbers at beta ${beta}. At matched storage the error of the matrix product state is ${closer(pair.f)} times smaller.`}>
         <text className="plot-title" x={0} y={16}>Energy error per site at β = {beta}</text>
         {[1, 0.1, 0.01, 0.001].map((v) => (
           <g key={v}>
@@ -251,22 +251,21 @@ export function ThermalExplorer() {
         </div>
       </div>
       <p className="explorer-verdict" aria-live="polite">
-        At β = {beta} the Rudolph et al. run keeps <strong className="list-ink">{count(list[2])} strings</strong> and misses the reference
-        by {pretty(miss(beta, list[1]))}. Our MPS with bond dimension {pair.chi} stores <strong className="mine-ink">{count(mps[2])} numbers</strong> and
-        misses it by {pretty(miss(beta, mps[1]))}. That is <mark key={`${beta}-${cut}`} className="text-highlight">{closer(pair.f)} times closer</mark>.
+        At β = {beta} the Rudolph et al. run keeps <strong className="list-ink">{count(list[2])} strings</strong>, with an energy error
+        of {pretty(miss(beta, list[1]))} per site. Our MPS with χ = {pair.chi} stores <strong className="mine-ink">{count(mps[2])} numbers</strong>, with an
+        error of {pretty(miss(beta, mps[1]))}: <mark key={`${beta}-${cut}`} className="text-highlight">{closer(pair.f)} times smaller</mark>.
       </p>
       <div className="explorer-plots">
         <EnergyPlot beta={beta} cut={cut} chi={pair.chi} />
         {view === 'error' ? <StoragePlot beta={beta} cut={cut} onPick={setCut} /> : <MemoryPlot beta={beta} cut={cut} chi={pair.chi} />}
       </div>
       <figcaption>
-        Measured runs from <a href="https://arxiv.org/abs/2612.23522">our paper</a>: spinful Hubbard model on a 19-site triangular hexagon
-        (t = 1, U = 8, half filling), the same first-order Trotter product for both methods.
-        “Rudolph et al.” marks our own runs of <a href="https://github.com/SparqleSim/MajoranaPropagation.jl">MajoranaPropagation.jl</a>, the
-        library used in <a href="https://arxiv.org/abs/2602.04878">their paper</a>, with their gates and thresholds: strings with smaller coefficients
-        are dropped. A run stopped once its memory passed 40 % of a 200 GB job, and a crossed-out threshold means it stopped before this
-        temperature. The reference is a numerical linked-cluster expansion (NLCE). Each run is compared with the largest tested MPS that stores
-        no more numbers. This matches the count of coefficients, not bytes. Our paper quotes β = 0.4 and 0.8. Their paper plots β/2 where we write β.
+        Data from <a href="https://arxiv.org/abs/2612.23522">our paper</a>: spinful Hubbard model on a 19-site triangular hexagon, t = 1, U = 8,
+        half filling, with the same first-order Trotter product for both. Rudolph et al.: our runs of <a href="https://github.com/SparqleSim/MajoranaPropagation.jl">MajoranaPropagation.jl</a>, the
+        library of <a href="https://arxiv.org/abs/2602.04878">their paper</a>, with their gates and thresholds, stopped once memory passed 40 % of a 200 GB job. A
+        crossed-out threshold did not reach this β. Each run is paired with the largest tested MPS that stores no more numbers (coefficients,
+        not bytes). Reference: numerical linked-cluster expansion (NLCE). The range 6 to 16 is for β = 0.4 and
+        0.8, as in our paper. Theirs plots β/2 where we write β.
       </figcaption>
     </figure>
   );
